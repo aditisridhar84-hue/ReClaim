@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReClaim • Digital Product Passport</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .passport-header-card {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 30px;
+      align-items: center;
+    }
+    @media (max-width: 800px) {
+      .passport-header-card { grid-template-columns: 1fr; }
+    }
+    .passport-img-box {
+      border-radius: var(--radius);
+      overflow: hidden;
+      height: 220px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+    }
+    .passport-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .meta-pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    /* Warranty Gauge */
+    .warranty-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .progress-bar-wrap {
+      background: #e2e8f0;
+      border-radius: 10px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #10b981 0%, #0284c7 100%);
+      height: 100%;
+      transition: width 0.5s ease;
+    }
+    .progress-bar-fill.expired {
+      background: #ef4444;
+    }
+
+    /* Privacy Toggle Switch */
+    .privacy-toggle-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    /* Attack Demo Controls */
+    .tamper-control-panel {
+      background: #1e1b4b;
+      color: #fff;
+      border: 1px solid #4338ca;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .tamper-control-panel h3 {
+      font-size: 1.1rem;
+      color: #c7d2fe;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">R</div>
+        <span>ReClaim</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/scanner.html">🔍 QR Scanner</a></li>
+        <li><a href="/customer.html">👤 Customer Garage</a></li>
+        <li><a href="/repair-centre.html">🔧 Repair Portal</a></li>
+        <li><a href="/partner.html">♻️ Circular Hub</a></li>
+        <li><a href="/admin.html">🛡️ Auditor Admin</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <!-- Privacy Mode Switcher & Share Tools -->
+    <div class="privacy-toggle-box">
+      <div>
+        <strong style="color:#1e40af; font-size:0.95rem;">👁️ Perspective: <span id="current-view-label">Owner / Authorized View</span></strong>
+        <p style="font-size:0.82rem; color:#3b82f6; margin-top:2px;">
+          Toggle "Buyer Mode" to verify privacy protection: customer personal details and invoices are automatically masked.
+        </p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button id="toggle-buyer-btn" onclick="toggleBuyerMode()" class="btn btn-outline btn-sm">
+          Switch to Buyer Mode
+        </button>
+        <button onclick="window.print()" class="btn btn-outline btn-sm">🖨️ Print Passport</button>
+      </div>
+    </div>
+
+    <!-- Product Passport Header Card -->
+    <div class="card passport-header-card">
+      <div class="passport-img-box">
+        <img id="product-img" src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80" alt="Device">
+      </div>
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="badge badge-active" id="product-status-badge">ACTIVE</span>
+            <span class="badge" style="background:#e0e7ff; color:#3730a3;" id="product-category">Laptop</span>
+          </div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">
+            Token: <strong id="product-token">REC-MBP-9011</strong>
+          </div>
+        </div>
+
+        <h1 style="font-size:1.8rem; font-weight:800; color:var(--dark); margin:8px 0 4px 0;" id="product-title">
+          Apple MacBook Pro 16" M3 Max
+        </h1>
+        <div style="font-family:monospace; font-size:0.88rem; color:var(--text-muted);" id="product-serial">
+          Serial Number: C02G8901MD6R
+        </div>
+
+        <div class="meta-pills">
+          <div class="meta-pill">Brand: <span id="product-brand">Apple</span></div>
+          <div class="meta-pill">Model: <span id="product-model">MacBook Pro 16</span></div>
+          <div class="meta-pill">Owner: <span id="product-owner">Alex Johnson</span></div>
+          <div class="meta-pill">Registered: <span id="product-reg-date">2026-07-12</span></div>
+          <div class="meta-pill">Invoice: <span id="product-invoice">INV-APL-2024-99812</span></div>
+        </div>
+
+        <!-- Warranty Box -->
+        <div class="warranty-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong style="font-size:0.92rem; color:var(--dark);">🛡️ Digital Warranty Status:</strong>
+              <span class="badge badge-active" id="warranty-badge" style="margin-left:6px;">ACTIVE</span>
+            </div>
+            <div style="font-size:0.82rem; font-weight:600; color:var(--primary);" id="warranty-days-left">
+              245 Days Remaining
+            </div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="warranty-bar-fill" style="width: 70%;"></div>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+            <span>Purchased: <strong id="warranty-purchased">2026-07-12</strong></span>
+            <span>Expires: <strong id="warranty-expires">2028-07-12</strong></span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text); margin-top:6px;" id="warranty-terms">
+            Standard Comprehensive Coverage (Parts & Labor included)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official QR Code & Share Widget -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📷 QR-Linked Cryptographic Identity</h2>
+        <span class="badge badge-verified">Scan-Ready ZXing Mint</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+        <div style="padding:10px; background:#fff; border:1px solid var(--border); border-radius:8px;">
+          <img id="qr-image" src="" alt="Product QR Code" style="width:140px; height:140px; display:block;">
+        </div>
+        <div style="flex:1;">
+          <h3 style="font-size:1rem; font-weight:700; color:var(--dark);">Physical Device Digital Twin</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin:4px 0 12px 0;">
+            This tamper-resistant QR code is engraved or labeled onto the physical laptop chassis. Anyone scanning it instantly accesses this verifiable digital passport.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a id="qr-download-link" href="#" download="qr-passport.png" class="btn btn-outline btn-sm">💾 Download QR PNG</a>
+            <button onclick="copyPassportLink()" class="btn btn-outline btn-sm">🔗 Copy Passport URL</button>
+            <a href="/customer.html" class="btn btn-primary btn-sm">Manage in Customer Garage →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5-Minute Pitch Demo: Cryptographic Tamper Simulator -->
+    <div class="tamper-control-panel" id="ledger">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3>⚡ Section 13: Controlled Tamper & Integrity Verification Demo</h3>
+          <p style="font-size:0.85rem; color:#cbd5e1; max-width:700px; margin-top:4px;">
+            Demonstrate ReClaim's SHA-256 tamper-evidence to your audience: inject an unauthorized database modification into a historical repair record and observe the cryptographic chain detect and reject it in real-time!
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="runVerification()" class="btn btn-success btn-sm">
+            🔍 Verify Chain Integrity
+          </button>
+          <button onclick="simulateTamper()" class="btn btn-danger btn-sm">
+            ⚠️ Simulate Tamper Attack
+          </button>
+          <button onclick="restoreTamper()" class="btn btn-outline btn-sm" style="background:#312e81; color:#e0e7ff; border-color:#6366f1;">
+            ↺ Restore Chain
+          </button>
+        </div>
+      </div>
+
+      <div id="integrity-alert-box" style="margin-top:16px; padding:12px 16px; border-radius:8px; display:none;">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <!-- Blockchain SHA-256 Ledger Visualizer -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🔗 Tamper-Evident SHA-256 Audit Ledger</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+            Chronological cryptographic chain of all immutable lifecycle events for this device.
+          </p>
+        </div>
+        <span class="badge badge-verified" id="ledger-badge">✓ ALL BLOCKS LINKED</span>
+      </div>
+
+      <div class="ledger-chain" id="ledger-blocks-container">
+        <!-- Injected via JS -->
+        <div style="text-align:center; padding:30px; color:var(--text-muted);">Loading cryptographic ledger...</div>
+      </div>
+    </div>
+
+    <!-- Complete Lifecycle Audit Timeline -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📜 Chronological Lifecycle Timeline</h2>
+        <span class="badge" style="background:#f1f5f9; color:var(--text);">Immutable History</span>
+      </div>
+      <div class="timeline" id="passport-timeline">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div><strong>ReClaim</strong> • Verifiable Product Passport</div>
+      <div>SHA-256 Hash-Linked Audit Trail</div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let currentProductId = null;
+    let isBuyerMode = false;
+
+    // Read URL params
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramId = urlParams.get('id');
+    const paramToken = urlParams.get('token') || 'REC-MBP-9011';
+    const paramSerial = urlParams.get('serial');
+    isBuyerMode = urlParams.get('buyerMode') === 'true';
+
+    async function loadPassport() {
+      let endpoint = `/products/qr/${paramToken}?buyerMode=${isBuyerMode}`;
+      if (paramId) endpoint = `/products/${paramId}?buyerMode=${isBuyerMode}`;
+      else if (paramSerial) endpoint = `/products/serial/${paramSerial}?buyerMode=${isBuyerMode}`;
+
+      try {
+        const data = await fetchJson(endpoint);
+        renderPassport(data);
+      } catch (e) {
+        showToast("Error loading passport: " + e.message, "danger");
+      }
+    }
+
+    function renderPassport(data) {
+      const p = data.product;
+      const w = data.warranty;
+      currentProductId = p.id;
+
+      // Update basic fields
+      document.getElementById('product-title').innerText = p.productName;
+      document.getElementById('product-serial').innerText = "Serial Number: " + p.serialNumber;
+      document.getElementById('product-brand').innerText = p.brand || 'Global';
+      document.getElementById('product-model').innerText = p.model || p.productName;
+      document.getElementById('product-category').innerText = p.category || 'Electronics';
+      document.getElementById('product-token').innerText = p.qrToken;
+      document.getElementById('product-reg-date').innerText = p.createdAt ? p.createdAt.split('T')[0] : '2026-07-12';
+      
+      // Privacy handling
+      if (data.buyerMode) {
+        document.getElementById('product-owner').innerText = data.maskedOwnerName + " (Privacy Protected)";
+        document.getElementById('product-invoice').innerText = "[Protected in Buyer View]";
+        document.getElementById('current-view-label').innerText = "🛒 Prospective Buyer View (Privacy Filtered)";
+        document.getElementById('toggle-buyer-btn').innerText = "Switch to Owner View";
+      } else {
+        document.getElementById('product-owner').innerText = data.maskedOwnerName;
+        document.getElementById('product-invoice').innerText = p.invoiceRef || "INV-2024-001";
+        document.getElementById('current-view-label').innerText = "👤 Owner / Authorized View (Full Details)";
+        document.getElementById('toggle-buyer-btn').innerText = "Switch to Buyer Mode";
+      }
+
+      if (p.imageUrl) {
+        document.getElementById('product-img').src = p.imageUrl;
+      }
+
+      // Status Badge
+      const statusBadge = document.getElementById('product-status-badge');
+      statusBadge.innerText = p.lifecycleStatus;
+      statusBadge.className = 'badge ' + getStatusClass(p.lifecycleStatus);
+
+      // Warranty Box
+      if (w) {
+        document.getElementById('warranty-badge').innerText = w.status;
+        document.getElementById('warranty-badge').className = 'badge ' + (w.status === 'ACTIVE' ? 'badge-active' : 'badge-expired');
+        document.getElementById('warranty-purchased').innerText = w.purchaseDate;
+        document.getElementById('warranty-expires').innerText = w.expiryDate;
+        document.getElementById('warranty-terms').innerText = w.coverageDetails;
+
+        const daysLeft = data.daysWarrantyRemaining || 0;
+        document.getElementById('warranty-days-left').innerText = (w.status === 'ACTIVE') 
+          ? `${daysLeft} Days Remaining` 
+          : 'Warranty Expired';
+
+        const fill = document.getElementById('warranty-bar-fill');
+        if (w.status === 'ACTIVE') {
+          fill.style.width = Math.min(100, Math.max(10, (daysLeft / (w.durationMonths * 30)) * 100)) + '%';
+          fill.className = 'progress-bar-fill';
+        } else {
+          fill.style.width = '100%';
+          fill.className = 'progress-bar-fill expired';
+        }
+      }
+
+      // QR Code
+      const qrImg = document.getElementById('qr-image');
+      qrImg.src = `/api/products/${p.id}/qr-image?size=300`;
+      document.getElementById('qr-download-link').href = `/api/products/${p.id}/qr-image?size=600`;
+
+      // Render Ledger Blocks
+      renderLedger(data.ledgerEntries, data.verification);
+
+      // Render Timeline
+      renderTimeline(data);
+    }
+
+    function renderLedger(entries, verification) {
+      const container = document.getElementById('ledger-blocks-container');
+      container.innerHTML = '';
+
+      if (!entries || entries.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px;">No blocks recorded.</div>';
+        return;
+      }
+
+      const alertBox = document.getElementById('integrity-alert-box');
+      if (verification && !verification.valid) {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#7f1d1d';
+        alertBox.style.border = '2px solid #ef4444';
+        alertBox.innerHTML = `
+          <div style="font-weight:800; font-size:1rem; color:#fecaca;">🚨 CRITICAL INTEGRITY ALARM: TAMPER DETECTED!</div>
+          <div style="font-size:0.88rem; color:#fff; margin-top:4px;">
+            ${verification.statusMessage}
+          </div>
+          <div style="font-size:0.8rem; color:#fca5a5; margin-top:6px;">
+            Expected SHA-256 hash does not match computed payload hash at Block #${verification.tamperedBlockIndex}! System rejected alteration.
+          </div>
+        `;
+        document.getElementById('ledger-badge').innerText = '⚠️ TAMPERING DETECTED';
+        document.getElementById('ledger-badge').className = 'badge badge-tampered';
+      } else {
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#064e3b';
+        alertBox.style.border = '1px solid #10b981';
+        alertBox.innerHTML = `
+          <div style="font-weight:700; color:#a7f3d0;">✅ 100% CRYPTOGRAPHICALLY VERIFIED & LINKED</div>
+          <div style="font-size:0.82rem; color:#ecfdf5; margin-top:2px;">
+            All ${entries.length} SHA-256 block hashes and chaining links are valid. No unauthorized edits detected.
+          </div>
+        `;
+        document.getElementById('ledger-badge').innerText = '✓ ALL BLOCKS VERIFIED';
+        document.getElementById('ledger-badge').className = 'badge badge-verified';
+      }
+
+      entries.forEach((entry, idx) => {
+        const isBlockTampered = entry.tampered || (verification && !verification.valid && verification.tamperedBlockIndex === idx);
+        
+        const blockDiv = document.createElement('div');
+        blockDiv.className = `ledger-block ${isBlockTampered ? 'tampered' : 'verified'}`;
+
+        blockDiv.innerHTML = `
+          <div class="block-header">
+            <div>
+              <span class="block-num">Block #${entry.blockIndex} • ${entry.eventType}</span>
+              ${isBlockTampered ? '<span class="badge badge-tampered" style="margin-left:8px;">⚠️ TAMPERED</span>' : '<span class="badge badge-verified" style="margin-left:8px;">✓ VERIFIED</span>'}
+            </div>
+            <div class="block-meta">Signer: <strong>${entry.signerId}</strong> | ${entry.createdAt}</div>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:10px; font-size:0.83rem;">
+            <strong>Canonical Event Payload:</strong>
+            <pre style="white-space:pre-wrap; word-break:break-all; font-family:monospace; margin-top:4px; color:${isBlockTampered ? '#dc2626' : '#334155'};">${entry.payload}</pre>
+          </div>
+
+          <div class="hash-row">
+            <span class="hash-label">Payload SHA-256:</span>
+            <span class="hash-val ${isBlockTampered ? 'tampered-hash' : ''}">${entry.payloadHash}</span>
+          </div>
+          <div class="hash-row">
+            <span class="hash-label">Previous Block Hash (Link):</span>
+            <span class="hash-val">${entry.previousHash}</span>
+          </div>
+          <div class="hash-row">
+            <span class="hash-label">Current Block Hash:</span>
+            <span class="hash-val">${entry.currentHash}</span>
+          </div>
+        `;
+
+        container.appendChild(blockDiv);
+
+        if (idx < entries.length - 1) {
+          const connector = document.createElement('div');
+          connector.className = 'chain-connector';
+          connector.innerHTML = '⬇️ SHA-256 Hash Link';
+          container.appendChild(connector);
+        }
+      });
+    }
+
+    function renderTimeline(data) {
+      const timeline = document.getElementById('passport-timeline');
+      timeline.innerHTML = '';
+
+      // 1. Registration Event
+      const p = data.product;
+      addTimelineItem(timeline, {
+        date: p.createdAt ? p.createdAt.split('T')[0] : '2026-07-12',
+        title: '🌱 Product Registered & QR Minted',
+        desc: `Product ${p.productName} (SN: ${p.serialNumber}) registered by official registrar. Genesis block signed with SHA-256.`,
+        badge: 'Genesis Block',
+        badgeClass: 'badge-primary'
+      });
+
+      // 2. Repairs
+      if (data.repairs) {
+        data.repairs.forEach(r => {
+          let partsHtml = '';
+          if (r.parts && r.parts.length > 0) {
+            partsHtml = `<div style="margin-top:8px; font-size:0.8rem; background:#f8fafc; padding:8px; border-radius:6px;">
+              <strong>Replaced Components:</strong>
+              ${r.parts.map(pt => `<div>• <strong>${pt.partName}</strong> (SN: ${pt.partSerial || 'N/A'}) - Condition: <span class="badge ${pt.condition === 'NEW_OEM' ? 'badge-verified' : 'badge-warning'}">${pt.condition}</span></div>`).join('')}
+            </div>`;
+          }
+
+          addTimelineItem(timeline, {
+            date: r.repairDate,
+            title: `🔧 Service & Repair: ${r.action}`,
+            desc: `Issue: ${r.issue}<br>Diagnosis: ${r.diagnosis}<br>Technician: ${r.technicianName} (${r.repairCentre ? r.repairCentre.name : 'Authorized Centre'})${partsHtml}`,
+            badge: r.status,
+            badgeClass: r.status === 'CONFIRMED' ? 'badge-verified' : (r.status === 'DISPUTED' ? 'badge-disputed' : 'badge-repaired')
+          });
+        });
+      }
+
+      // 3. Disputes
+      if (data.disputes) {
+        data.disputes.forEach(d => {
+          addTimelineItem(timeline, {
+            date: d.createdAt ? d.createdAt.split('T')[0] : '2026-11-05',
+            title: `⚖️ Customer Dispute Filed`,
+            desc: `<strong>Reason:</strong> ${d.reason}<br><strong>Status:</strong> ${d.status} ${d.response ? `<br><strong>Resolution Response:</strong> ${d.response}` : ''}`,
+            badge: 'Disputed',
+            badgeClass: 'badge-disputed'
+          });
+        });
+      }
+
+      // 4. Circular Requests & Certificates
+      if (data.lifecycleRequests) {
+        data.lifecycleRequests.forEach(req => {
+          addTimelineItem(timeline, {
+            date: req.requestedAt ? req.requestedAt.split('T')[0] : '2026-10-15',
+            title: `🔄 Circular Lifecycle: ${req.optionType}`,
+            desc: `Partner: <strong>${req.partner ? req.partner.name : 'EcoCycle'}</strong><br>Logistics: ${req.pickupOrDropoff} (${req.pickupAddress || 'Hub Drop-off'})<br>Notes: ${req.notes || 'Responsible disposal requested.'}`,
+            badge: req.status,
+            badgeClass: 'badge-recycled'
+          });
+        });
+      }
+
+      if (data.certificates) {
+        data.certificates.forEach(c => {
+          addTimelineItem(timeline, {
+            date: c.issuedAt ? c.issuedAt.split('T')[0] : '2026-10-18',
+            title: `📜 Official Outcome Certificate Issued: ${c.certificateNumber}`,
+            desc: `Type: ${c.certificateType}<br>Issuer: ${c.issuerName} (${c.issuerAuthRef})<br>Evidence Hash: <code style="font-size:0.75rem;">${c.evidenceHash}</code><br><a href="/certificate.html?number=${c.certificateNumber}" class="btn btn-success btn-sm" style="margin-top:6px;">View & Print Certificate ➔</a>`,
+            badge: 'Certified EOL',
+            badgeClass: 'badge-recycled'
+          });
+        });
+      }
+    }
+
+    function addTimelineItem(container, item) {
+      const div = document.createElement('div');
+      div.className = 'timeline-item';
+      div.innerHTML = `
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="timeline-date">${item.date}</span>
+            <span class="badge ${item.badgeClass}">${item.badge}</span>
+          </div>
+          <div class="timeline-title">${item.title}</div>
+          <div style="font-size:0.85rem; color:var(--text); line-height:1.4;">${item.desc}</div>
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    function getStatusClass(status) {
+      switch (status) {
+        case 'ACTIVE': return 'badge-active';
+        case 'REPAIRED': return 'badge-repaired';
+        case 'DISPUTED': return 'badge-disputed';
+        case 'RECYCLED': return 'badge-recycled';
+        case 'DONATED': return 'badge-donated';
+        case 'REFURBISHED': return 'badge-refurbished';
+        default: return 'badge-active';
+      }
+    }
+
+    // Interactive Demo Actions
+    async function runVerification() {
+      if (!currentProductId) return;
+      showToast("Recalculating SHA-256 hashes across ledger...", "info");
+      try {
+        const res = await fetchJson(`/products/${currentProductId}/verify`);
+        if (res.valid) {
+          showToast("Ledger verified! 100% of cryptographic hashes and links match.", "success");
+        } else {
+          showToast("ALARM: Tampering detected at Block #" + res.tamperedBlockIndex + "!", "danger");
+        }
+        await loadPassport();
+      } catch (e) {
+        showToast("Verification failed: " + e.message, "danger");
+      }
+    }
+
+    async function simulateTamper() {
+      if (!currentProductId) return;
+      if (!confirm("Inject a simulated unauthorized change into a historical block for demo purposes?")) return;
+      try {
+        showToast("Injecting unauthorized modification into ledger...", "warning");
+        await fetchJson(`/products/${currentProductId}/tamper`, { method: 'POST' });
+        showToast("Tamper injected! Verifying chain to demonstrate detection...", "danger");
+        await loadPassport();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    async function restoreTamper() {
+      if (!currentProductId) return;
+      try {
+        showToast("Restoring original record...", "info");
+        await fetchJson(`/products/${currentProductId}/restore`, { method: 'POST' });
+        showToast("Record restored! Verifying chain...", "success");
+        await loadPassport();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    function toggleBuyerMode() {
+      isBuyerMode = !isBuyerMode;
+      const url = new URL(window.location.href);
+      url.searchParams.set('buyerMode', isBuyerMode);
+      window.history.pushState({}, '', url);
+      loadPassport();
+    }
+
+    function copyPassportLink() {
+      navigator.clipboard.writeText(window.location.href);
+      showToast("Passport URL copied to clipboard!", "success");
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPassport);
+  </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReClaim • Verifiable Digital Product Passport & Circular Lifecycle</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Hero Styles */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%);
+      color: #ffffff;
+      padding: 70px 20px;
+      text-align: center;
+      border-radius: var(--radius);
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+      line-height: 1.15;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      max-width: 780px;
+      margin: 0 auto 28px auto;
+      line-height: 1.6;
+    }
+    .hero-buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Showcase Products */
+    .devices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 20px;
+    }
+    .device-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .device-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    .device-img-wrap {
+      height: 180px;
+      background: #f1f5f9;
+      position: relative;
+      overflow: hidden;
+    }
+    .device-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .device-status-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
+    .device-body {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .device-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .device-serial {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .device-desc {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 16px;
+      flex: 1;
+    }
+    .device-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    /* Comparison Table */
+    .compare-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 20px;
+    }
+    @media (max-width: 768px) {
+      .compare-container { grid-template-columns: 1fr; }
+    }
+    .compare-card {
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .compare-card.bad {
+      background: #fff5f5;
+      border-color: #fecaca;
+    }
+    .compare-card.good {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .compare-list {
+      list-style: none;
+      margin-top: 16px;
+    }
+    .compare-list li {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">R</div>
+        <span>ReClaim</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/index.html" class="active">Home</a></li>
+        <li><a href="/scanner.html">🔍 QR Scanner</a></li>
+        <li><a href="/customer.html">👤 Customer Garage</a></li>
+        <li><a href="/repair-centre.html">🔧 Repair Portal</a></li>
+        <li><a href="/partner.html">♻️ Circular Hub</a></li>
+        <li><a href="/admin.html">🛡️ Auditor Admin</a></li>
+        <li><a href="/passport.html?token=REC-MBP-9011" class="nav-cta">View Live Passport</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <main class="page-container">
+    
+    <!-- Hero Section -->
+    <section class="hero">
+      <span class="badge" style="background: rgba(255,255,255,0.15); color: #7dd3fc; margin-bottom: 16px;">
+        Java + Spring Boot • MySQL • ZXing QR • SHA-256 Ledger
+      </span>
+      <h1>Verifiable Digital Product Passports<br>& Circular Accountability</h1>
+      <p>
+        A tamper-evident hardware identity that tracks digital warranty, authorized repairs, dispute-preserving provenance, and responsible end-of-life recycling.
+      </p>
+      <div class="hero-buttons">
+        <a href="/passport.html?token=REC-MBP-9011" class="btn btn-primary" style="background:#0ea5e9; border:none; padding:12px 24px; font-size:1rem;">
+          🚀 Explore Live Product Passport
+        </a>
+        <a href="/scanner.html" class="btn btn-outline" style="background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.3); padding:12px 24px; font-size:1rem;">
+          📷 Scan Product QR Code
+        </a>
+        <button onclick="resetDemoData()" class="btn btn-warning" style="padding:12px 20px; font-size:0.95rem;">
+          ↺ Pristine Demo Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- Key Ecosystem Statistics -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-products">4</div>
+        <div class="stat-label">Registered Passports</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-repairs">2</div>
+        <div class="stat-label">Verified Service Events</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: #10b981;" id="stat-diverted">99.4%</div>
+        <div class="stat-label">Landfill Diversion Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: #8b5cf6;" id="stat-integrity">100%</div>
+        <div class="stat-label">SHA-256 Chain Integrity</div>
+      </div>
+    </section>
+
+    <!-- Interactive Showcase Products -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📱 Interactive Demo Devices</h2>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">
+            Click any device below to explore its live digital passport, inspect repair records, or simulate tamper detection.
+          </p>
+        </div>
+        <a href="/admin.html#register" class="btn btn-primary btn-sm">+ Register New Device</a>
+      </div>
+
+      <div class="devices-grid">
+
+        <!-- Device 1: MacBook Pro -->
+        <div class="device-card">
+          <div class="device-img-wrap">
+            <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80" alt="MacBook Pro">
+            <span class="badge badge-active device-status-badge">Active Warranty</span>
+          </div>
+          <div class="device-body">
+            <h3 class="device-title">Apple MacBook Pro 16" M3</h3>
+            <div class="device-serial">SN: C02G8901MD6R • QR: REC-MBP-9011</div>
+            <p class="device-desc">
+              Owner: Alex Johnson. 1 verified repair with genuine OEM trackpad, confirmed by customer. 100% verified SHA-256 chain.
+            </p>
+            <div class="device-footer">
+              <span class="badge badge-verified">✓ 3 Blocks Verified</span>
+              <a href="/passport.html?token=REC-MBP-9011" class="btn btn-primary btn-sm">Open Passport →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Device 2: ThinkPad X1 (Dispute) -->
+        <div class="device-card">
+          <div class="device-img-wrap">
+            <img src="https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80" alt="ThinkPad X1">
+            <span class="badge badge-disputed device-status-badge">Repair Disputed</span>
+          </div>
+          <div class="device-body">
+            <h3 class="device-title">Lenovo ThinkPad X1 Carbon</h3>
+            <div class="device-serial">SN: PF4892K1 • QR: REC-TP-4892</div>
+            <p class="device-desc">
+              Owner: Sarah Miller. Customer raised dispute: unauthorized non-OEM third-party battery pack installed.
+            </p>
+            <div class="device-footer">
+              <span class="badge badge-danger">⚠️ Active Dispute</span>
+              <a href="/passport.html?token=REC-TP-4892" class="btn btn-outline btn-sm">Inspect Dispute →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Device 3: Dell XPS 15 (Recycled) -->
+        <div class="device-card">
+          <div class="device-img-wrap">
+            <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=600&q=80" alt="Dell XPS 15">
+            <span class="badge badge-recycled device-status-badge">Recycled & Certified</span>
+          </div>
+          <div class="device-body">
+            <h3 class="device-title">Dell XPS 15 9530</h3>
+            <div class="device-serial">SN: DL-99281-XPS • QR: REC-DELL-9530</div>
+            <p class="device-desc">
+              Circular End-of-Life completed. 32GB DDR5 RAM harvested. Official Certificate of Recycling issued with evidence hash.
+            </p>
+            <div class="device-footer">
+              <span class="badge badge-recycled">📜 Certificate #9081</span>
+              <a href="/passport.html?token=REC-DELL-9530" class="btn btn-success btn-sm">View Certificate →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Device 4: iPhone 15 Pro Max -->
+        <div class="device-card">
+          <div class="device-img-wrap">
+            <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80" alt="iPhone 15 Pro">
+            <span class="badge badge-active device-status-badge">Brand New</span>
+          </div>
+          <div class="device-body">
+            <h3 class="device-title">Apple iPhone 15 Pro Max</h3>
+            <div class="device-serial">SN: F2LLK099MD67 • QR: REC-IPH-15PRO</div>
+            <p class="device-desc">
+              Pristine genesis state. Ready for demoing live repair logging or ownership transfer to another customer.
+            </p>
+            <div class="device-footer">
+              <span class="badge badge-primary">Genesis Block</span>
+              <a href="/repair-centre.html?serial=F2LLK099MD67" class="btn btn-purple btn-sm">Log Repair →</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Live Cryptographic Activity Stream -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">⚡ Live Authenticated Service & Ledger Stream</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+            Real-time feed of cryptographic blocks appended across authorized repair centres and circular partners.
+          </p>
+        </div>
+        <span class="badge badge-verified">Live Stream</span>
+      </div>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Block</th>
+              <th>Device</th>
+              <th>Event Type</th>
+              <th>Authorized Signer</th>
+              <th>Payload SHA-256</th>
+              <th>Status</th>
+              <th>Audit</th>
+            </tr>
+          </thead>
+          <tbody id="recent-ledger-stream">
+            <tr><td colspan="7" style="text-align:center; padding:16px;">Loading network feed...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 Circular Pathways Section -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">🔄 Circular Lifecycle Module: "I Don't Want to Sell This Product"</h2>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px;">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🛠️</div>
+          <h4 style="font-size:0.95rem; font-weight:700; color:var(--dark);">1. Repair & Refurbish</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Assess, recondition, and return device to active secondary market use.</p>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px;">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🎓</div>
+          <h4 style="font-size:0.95rem; font-weight:700; color:var(--dark);">2. Educational Donation</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Route to certified NGOs and rural schools to bridge the digital divide.</p>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px;">
+          <div style="font-size:1.5rem; margin-bottom:8px;">💎</div>
+          <h4 style="font-size:0.95rem; font-weight:700; color:var(--dark);">3. Component Recovery</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Harvest working RAM, displays, and SSDs for the spare parts supply chain.</p>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px;">
+          <div style="font-size:1.5rem; margin-bottom:8px;">♻️</div>
+          <h4 style="font-size:0.95rem; font-weight:700; color:var(--dark);">4. E-Waste Recycling</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Zero-landfill smelting and hazardous battery neutralization under R2v3 standards.</p>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px;">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🏭</div>
+          <h4 style="font-size:0.95rem; font-weight:700; color:var(--dark);">5. EPR Take-Back</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Direct return to OEM manufacturer honoring national Extended Producer Responsibility.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div>
+        <strong>ReClaim</strong> • Digital Warranty, Repair Accountability & Circular Lifecycle Management
+      </div>
+      <div>
+        Built with Java 24 • Spring Boot 3.3.5 • MySQL 8.0 • ZXing • SHA-256 Cryptography
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Load live counts and recent ledger feed
+    async function loadStats() {
+      try {
+        const state = await fetchJson('/demo/state');
+        document.getElementById('stat-products').innerText = state.totalProducts || 4;
+        document.getElementById('stat-repairs').innerText = state.totalRepairs || 2;
+        loadRecentAuditStream();
+      } catch (e) {
+        console.warn('Stats fallback');
+      }
+    }
+
+    async function loadRecentAuditStream() {
+      try {
+        const entries = await fetchJson('/ledger/all');
+        const tbody = document.getElementById('recent-ledger-stream');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const recent = entries.slice(-5).reverse();
+        recent.forEach(e => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>#${e.blockIndex}</strong></td>
+            <td><strong>${e.product ? e.product.productName : 'Device #' + e.product.id}</strong></td>
+            <td><span class="badge badge-primary">${e.eventType}</span></td>
+            <td>${e.signerId}</td>
+            <td><code style="font-size:0.75rem;">${e.payloadHash.substring(0, 18)}...</code></td>
+            <td><span class="badge badge-verified">✓ Verified</span></td>
+            <td><a href="/passport.html?id=${e.product.id}#ledger" class="btn btn-outline btn-sm">Inspect</a></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', loadStats);
+  </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReClaim • Authorized Repair Centre Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">R</div>
+        <span>ReClaim</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/scanner.html">🔍 QR Scanner</a></li>
+        <li><a href="/customer.html">👤 Customer Garage</a></li>
+        <li><a href="/repair-centre.html" class="active">🔧 Repair Portal</a></li>
+        <li><a href="/partner.html">♻️ Circular Hub</a></li>
+        <li><a href="/admin.html">🛡️ Auditor Admin</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <!-- Portal Banner -->
+    <div style="background:linear-gradient(135deg, #1e293b 0%, #334155 100%); color:#fff; padding:24px; border-radius:var(--radius); margin-bottom:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge" style="background:#0284c7; color:#fff; margin-bottom:6px;">Authorized Service Partner</span>
+          <h1 style="font-size:1.6rem; font-weight:800;">Apex Electronics Care Hub</h1>
+          <p style="font-size:0.85rem; color:#94a3b8;">
+            Certification: Apple ACMT #9021 • Lenovo Premier Partner • ISO 9001 Certified Repair Facility
+          </p>
+        </div>
+        <div style="text-align:right;">
+          <a href="/scanner.html" class="btn btn-primary btn-sm">📷 Scan Customer QR Code</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Device Lookup & Diagnosis Header -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🔍 Step 1: Scan or Lookup Hardware to Service</h2>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <select class="form-select" id="quick-device-picker" style="max-width:400px;" onchange="loadSelectedDevice(this.value)">
+          <option value="">-- Choose registered device --</option>
+          <!-- Injected via JS -->
+        </select>
+        <span style="font-size:0.85rem; color:var(--text-muted);">or enter Serial:</span>
+        <input type="text" class="form-control" id="lookup-serial" placeholder="e.g. C02G8901MD6R" style="max-width:200px;">
+        <button type="button" onclick="searchBySerial()" class="btn btn-outline btn-sm">Fetch Passport</button>
+      </div>
+
+      <!-- Loaded Product Preview Box -->
+      <div id="loaded-product-box" style="margin-top:20px; padding:16px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; color:var(--dark);" id="box-product-name">--</h3>
+            <div style="font-size:0.82rem; color:var(--text-muted); font-family:monospace;" id="box-product-serial">--</div>
+            <div style="font-size:0.82rem; margin-top:4px;">
+              Owner: <strong id="box-product-owner">--</strong> • QR: <strong id="box-product-qr">--</strong>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.82rem; font-weight:600; color:var(--primary);" id="box-warranty-status">Warranty: Active</div>
+            <a id="box-passport-link" href="#" target="_blank" class="btn btn-outline btn-sm" style="margin-top:6px;">View Full Passport ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Repair Event Form (Section 4 & 13) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🛠️ Step 2: Log Repair & Append to Cryptographic Ledger</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+            Service records, technician diagnostic notes, and replaced component serial numbers are permanently signed and chained with SHA-256.
+          </p>
+        </div>
+        <span class="badge badge-verified">SHA-256 Chained</span>
+      </div>
+
+      <form id="repair-form" onsubmit="submitRepairEvent(event)">
+        <input type="hidden" id="repair-product-id" required>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Reported Customer Issue:</label>
+            <input type="text" class="form-control" id="repair-issue" placeholder="e.g. Battery drain, unexpected shutdowns under high workload" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Diagnostic Findings:</label>
+            <input type="text" class="form-control" id="repair-diagnosis" placeholder="e.g. Internal resistance elevated; cell capacity degraded to 64%" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Corrective Service Action Taken:</label>
+          <textarea class="form-control" id="repair-action" placeholder="e.g. Dismantled lower casing, removed degraded battery unit, installed new OEM certified module, calibrated charge cycle" required></textarea>
+        </div>
+
+        <!-- Dynamic Parts Replaced Table -->
+        <div class="form-group" style="background:#f1f5f9; padding:16px; border-radius:8px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:0.92rem; color:var(--dark);">⚙️ Replaced Hardware Components Provenance:</strong>
+            <button type="button" onclick="addPartRow()" class="btn btn-outline btn-sm" style="background:#fff;">+ Add Component Row</button>
+          </div>
+
+          <div id="parts-rows-container">
+            <!-- Initial Row -->
+            <div class="part-row" style="display:grid; grid-template-columns: 2fr 2fr 2fr 1fr 40px; gap:8px; margin-bottom:8px; align-items:center;">
+              <input type="text" class="form-control part-name" placeholder="Component Name (e.g. 57Wh Battery Pack)" required value="OEM 57Wh Battery Assembly">
+              <input type="text" class="form-control part-serial" placeholder="Component Serial No." required value="BAT-OEM-99412">
+              <select class="form-select part-condition">
+                <option value="NEW_OEM">New Genuine OEM</option>
+                <option value="REFURBISHED_OEM">Refurbished OEM Certified</option>
+                <option value="COMPATIBLE_THIRD_PARTY">Compatible Third-Party</option>
+              </select>
+              <input type="number" class="form-control part-cost" placeholder="Cost" value="6500">
+              <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm" style="padding:6px;">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Lead Technician Name:</label>
+            <input type="text" class="form-control" id="repair-technician" value="Kavya Sharma (ACMT #9021)" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Service Cost (₹):</label>
+            <input type="number" class="form-control" id="repair-total-cost" value="7500" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Service Evidence / Photo Ref:</label>
+            <input type="text" class="form-control" id="repair-evidence-ref" value="EVID-IMG-APEX-8812">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="padding:12px 28px; font-size:0.95rem;">
+          🔒 Sign & Append Service Event to Ledger
+        </button>
+      </form>
+    </div>
+
+    <!-- Active Repairs & Customer Dispute Feed -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📜 Service Log History & Customer Approvals</h2>
+      </div>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Device</th>
+              <th>Reported Issue</th>
+              <th>Action & Parts</th>
+              <th>Date</th>
+              <th>Cost</th>
+              <th>Customer Status</th>
+              <th>Mediation Action</th>
+            </tr>
+          </thead>
+          <tbody id="repair-centre-table">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div><strong>ReClaim</strong> • Authorized Repair Network Portal</div>
+      <div>Verifiable Hardware Provenance</div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let allProducts = [];
+
+    async function initRepairPortal() {
+      try {
+        const state = await fetchJson('/demo/state');
+        allProducts = state.products || [];
+
+        const picker = document.getElementById('quick-device-picker');
+        picker.innerHTML = '<option value="">-- Choose registered device to service --</option>';
+        allProducts.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.innerText = `${p.productName} (SN: ${p.serialNumber})`;
+          picker.appendChild(opt);
+        });
+
+        // Check if URL has serial param
+        const urlParams = new URLSearchParams(window.location.search);
+        const snParam = urlParams.get('serial');
+        if (snParam) {
+          document.getElementById('lookup-serial').value = snParam;
+          searchBySerial();
+        } else if (allProducts.length > 0) {
+          // Pre-select first device for easy demo
+          loadSelectedDevice(allProducts[0].id);
+        }
+
+        loadRepairsTable();
+      } catch (e) {
+        showToast("Error initializing portal: " + e.message, "danger");
+      }
+    }
+
+    function loadSelectedDevice(productId) {
+      if (!productId) return;
+      const p = allProducts.find(x => x.id == productId);
+      if (!p) return;
+
+      document.getElementById('repair-product-id').value = p.id;
+      document.getElementById('loaded-product-box').style.display = 'block';
+      document.getElementById('box-product-name').innerText = p.productName;
+      document.getElementById('box-product-serial').innerText = 'SN: ' + p.serialNumber;
+      document.getElementById('box-product-owner').innerText = p.owner ? p.owner.name : 'Customer';
+      document.getElementById('box-product-qr').innerText = p.qrToken;
+      document.getElementById('box-passport-link').href = `/passport.html?id=${p.id}`;
+      document.getElementById('box-passport-link').innerText = `View Passport (${p.qrToken}) ↗`;
+    }
+
+    function searchBySerial() {
+      const sn = document.getElementById('lookup-serial').value.trim();
+      if (!sn) return;
+      const p = allProducts.find(x => x.serialNumber.toLowerCase() === sn.toLowerCase());
+      if (p) {
+        document.getElementById('quick-device-picker').value = p.id;
+        loadSelectedDevice(p.id);
+        showToast(`Device found: ${p.productName}`, 'success');
+      } else {
+        showToast(`No device found with serial ${sn}`, 'danger');
+      }
+    }
+
+    function addPartRow() {
+      const container = document.getElementById('parts-rows-container');
+      const row = document.createElement('div');
+      row.className = 'part-row';
+      row.style = 'display:grid; grid-template-columns: 2fr 2fr 2fr 1fr 40px; gap:8px; margin-bottom:8px; align-items:center;';
+      row.innerHTML = `
+        <input type="text" class="form-control part-name" placeholder="Component Name" required>
+        <input type="text" class="form-control part-serial" placeholder="Component Serial No." required>
+        <select class="form-select part-condition">
+          <option value="NEW_OEM">New Genuine OEM</option>
+          <option value="REFURBISHED_OEM">Refurbished OEM Certified</option>
+          <option value="COMPATIBLE_THIRD_PARTY">Compatible Third-Party</option>
+        </select>
+        <input type="number" class="form-control part-cost" placeholder="Cost" value="0">
+        <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm" style="padding:6px;">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    async function submitRepairEvent(e) {
+      e.preventDefault();
+      const productId = document.getElementById('repair-product-id').value;
+      if (!productId) {
+        showToast("Please select a device first!", "warning");
+        return;
+      }
+
+      // Collect parts
+      const parts = [];
+      document.querySelectorAll('.part-row').forEach(row => {
+        const name = row.querySelector('.part-name').value;
+        const serial = row.querySelector('.part-serial').value;
+        const condition = row.querySelector('.part-condition').value;
+        const cost = row.querySelector('.part-cost').value || 0;
+        if (name) {
+          parts.push({ partName: name, partSerial: serial, condition: condition, cost: parseFloat(cost) });
+        }
+      });
+
+      const payload = {
+        productId: parseInt(productId),
+        issue: document.getElementById('repair-issue').value,
+        diagnosis: document.getElementById('repair-diagnosis').value,
+        action: document.getElementById('repair-action').value,
+        technicianName: document.getElementById('repair-technician').value,
+        cost: parseFloat(document.getElementById('repair-total-cost').value || 0),
+        evidenceRef: document.getElementById('repair-evidence-ref').value,
+        parts: parts
+      };
+
+      try {
+        const res = await fetchJson(`/products/${productId}/repairs`, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showToast("Service event signed and chained to immutable ledger!", "success");
+        loadRepairsTable();
+        // Redirect to passport so presenter can show the new block!
+        setTimeout(() => {
+          window.location.href = `/passport.html?id=${productId}#ledger`;
+        }, 1200);
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+
+    async function loadRepairsTable() {
+      try {
+        const repairs = await fetchJson('/repairs');
+        const disputes = await fetchJson('/disputes');
+        const tbody = document.getElementById('repair-centre-table');
+        tbody.innerHTML = '';
+
+        if (repairs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No repairs recorded yet.</td></tr>';
+          return;
+        }
+
+        repairs.forEach(r => {
+          const dispute = disputes.find(d => d.repair && d.repair.id === r.id);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>#${r.id}</td>
+            <td><strong>${r.product.productName}</strong><br><span style="font-family:monospace; font-size:0.75rem; color:var(--text-muted);">${r.product.serialNumber}</span></td>
+            <td>${r.issue}</td>
+            <td>${r.action} (${r.parts ? r.parts.length : 0} parts)</td>
+            <td>${r.repairDate}</td>
+            <td>₹${r.cost}</td>
+            <td>
+              <span class="badge ${r.status === 'CONFIRMED' ? 'badge-verified' : (r.status === 'DISPUTED' ? 'badge-disputed' : 'badge-warning')}">
+                ${r.status}
+              </span>
+            </td>
+            <td>
+              ${dispute && dispute.status === 'OPEN' ? `
+                <button onclick="resolveDispute(${dispute.id})" class="btn btn-warning btn-sm">Resolve Dispute</button>
+              ` : `
+                <a href="/passport.html?id=${r.product.id}" class="btn btn-outline btn-sm">Inspect ➔</a>
+              `}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    async function resolveDispute(disputeId) {
+      const response = prompt("Enter resolution notes for customer dispute:", "Inspected unit. Replaced battery with certified OEM unit free of charge.");
+      if (!response) return;
+
+      try {
+        await fetchJson(`/disputes/${disputeId}/resolve`, {
+          method: 'PATCH',
+          body: JSON.stringify({ response, status: 'RESOLVED' })
+        });
+        showToast("Dispute resolved and signed to blockchain ledger!", "success");
+        loadRepairsTable();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initRepairPortal);
+  </script>
+</body>
+</html>

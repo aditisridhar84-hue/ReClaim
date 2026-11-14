@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReClaim • Circular Lifecycle Partner Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">R</div>
+        <span>ReClaim</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/scanner.html">🔍 QR Scanner</a></li>
+        <li><a href="/customer.html">👤 Customer Garage</a></li>
+        <li><a href="/repair-centre.html">🔧 Repair Portal</a></li>
+        <li><a href="/partner.html" class="active">♻️ Circular Hub</a></li>
+        <li><a href="/admin.html">🛡️ Auditor Admin</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <!-- Partner Banner -->
+    <div style="background:linear-gradient(135deg, #064e3b 0%, #047857 100%); color:#fff; padding:24px; border-radius:var(--radius); margin-bottom:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge" style="background:#10b981; color:#fff; margin-bottom:6px;">Certified Circular Facility</span>
+          <h1 style="font-size:1.6rem; font-weight:800;">EcoCycle Solutions & NGO Donation Portal</h1>
+          <p style="font-size:0.85rem; color:#d1fae5;">
+            Authorization: R2v3-CERT-94812 • e-Stewards Approved • Zero-Landfill Certified Electronic Processor
+          </p>
+        </div>
+        <div>
+          <span class="badge badge-verified" style="font-size:0.85rem; padding:6px 14px;">99.4% Landfill Diversion Rate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intake Pipeline Cards -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px;">
+      <div class="card" style="margin-bottom:0; text-align:center; padding:16px;">
+        <div style="font-size:1.8rem; font-weight:800; color:#f59e0b;" id="count-submitted">0</div>
+        <div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">NEW REQUESTS</div>
+      </div>
+      <div class="card" style="margin-bottom:0; text-align:center; padding:16px;">
+        <div style="font-size:1.8rem; font-weight:800; color:#0284c7;" id="count-accepted">0</div>
+        <div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">SCHEDULED / COLLECTED</div>
+      </div>
+      <div class="card" style="margin-bottom:0; text-align:center; padding:16px;">
+        <div style="font-size:1.8rem; font-weight:800; color:#8b5cf6;" id="count-processing">0</div>
+        <div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">IN HARVESTING / PROCESSING</div>
+      </div>
+      <div class="card" style="margin-bottom:0; text-align:center; padding:16px;">
+        <div style="font-size:1.8rem; font-weight:800; color:#10b981;" id="count-completed">0</div>
+        <div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">CERTIFICATES ISSUED</div>
+      </div>
+    </div>
+
+    <!-- Incoming Requests Management Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📦 Circular Intake Pipeline (Section 5: Detailed Workflow)</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+            DRAFT → SUBMITTED → ACCEPTED → COLLECTED → PROCESSING → COMPLETED (Outcome Certificate Issued)
+          </p>
+        </div>
+        <button onclick="loadPartnerRequests()" class="btn btn-outline btn-sm">↺ Refresh</button>
+      </div>
+
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Req ID</th>
+              <th>Device & SN</th>
+              <th>Owner</th>
+              <th>Pathway</th>
+              <th>Logistics / Address</th>
+              <th>Current Milestone</th>
+              <th>Partner Action</th>
+            </tr>
+          </thead>
+          <tbody id="partner-requests-table">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal: Milestone & Component Harvesting -->
+    <div class="modal-backdrop" id="milestone-modal">
+      <div class="modal-box" style="max-width:700px;">
+        <h3 style="font-size:1.25rem; font-weight:700; color:var(--dark); margin-bottom:6px;">
+          🔬 Record Milestone & Component Harvesting
+        </h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:16px;">
+          Append cleanroom diagnostic events and salvaged semiconductor parts to the product's audit trail.
+        </p>
+
+        <input type="hidden" id="modal-request-id">
+        <input type="hidden" id="modal-product-id">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Milestone Event Type:</label>
+            <select class="form-select" id="modal-event-type">
+              <option value="COLLECTED">COLLECTED / RECEIVED AT HUB</option>
+              <option value="DIAGNOSED">CLEANROOM DIAGNOSTIC INSPECTION</option>
+              <option value="COMPONENTS_RECOVERED">COMPONENT SALVAGING & HARVESTING</option>
+              <option value="PROCESSED">ZERO-LANDFILL SMELTING / REFURBISHMENT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Technician / Specialist Name:</label>
+            <input type="text" class="form-control" id="modal-actor-name" value="Anita Roy (Lead Dismantling Specialist)" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Processing Notes & Observations:</label>
+          <textarea class="form-control" id="modal-event-notes" placeholder="e.g. Device disassembled under anti-static conditions. Clean recovery of logic modules."></textarea>
+        </div>
+
+        <!-- Dynamic Recovered Components Builder -->
+        <div class="form-group" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:0.9rem; color:var(--dark);">💎 Harvested Reusable Components:</strong>
+            <button type="button" onclick="addHarvestRow()" class="btn btn-outline btn-sm">+ Add Component</button>
+          </div>
+          <div id="harvest-rows-container">
+            <div class="harvest-row" style="display:grid; grid-template-columns:2fr 2fr 2fr 2fr 35px; gap:8px; margin-bottom:8px; align-items:center;">
+              <input type="text" class="form-control h-name" placeholder="Component Name (e.g. 16GB DDR5 RAM)" value="Samsung 16GB DDR5 RAM">
+              <input type="text" class="form-control h-serial" placeholder="Part Serial" value="SAM-D5-16G-401">
+              <select class="form-select h-condition">
+                <option value="TESTED_WORKING">Tested Working</option>
+                <option value="SALVAGEABLE">Salvageable / Minor Repair</option>
+                <option value="RECYCLED_MATERIAL">Recycled Raw Material</option>
+                <option value="HAZARDOUS_NEUTRALIZED">Hazardous Neutralized</option>
+              </select>
+              <select class="form-select h-disposition">
+                <option value="INVENTORY_SPARE">Repair Spare Inventory</option>
+                <option value="RESOLD_REFURBISHED">Certified Refurbished</option>
+                <option value="DONATED">Donated to School</option>
+                <option value="RECYCLED_SMELTED">Material Smelting</option>
+              </select>
+              <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm" style="padding:6px;">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" onclick="closeMilestoneModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" onclick="executeAddMilestone()" class="btn btn-primary btn-sm">Sign Milestone to Ledger</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Issue Certificate -->
+    <div class="modal-backdrop" id="certificate-modal">
+      <div class="modal-box">
+        <h3 style="font-size:1.25rem; font-weight:700; color:#047857; margin-bottom:6px;">
+          📜 Issue Official Outcome Certificate
+        </h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:16px;">
+          Section 5: Issue a verifiable Certificate of Circular Outcome with cryptographic evidence hash and permanent ledger stamp.
+        </p>
+
+        <input type="hidden" id="cert-request-id">
+
+        <div class="form-group">
+          <label class="form-label">Authorized Facility Signer:</label>
+          <input type="text" class="form-control" id="cert-issuer-name" value="EcoCycle Materials & E-Waste Solutions" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Authorization Reference:</label>
+          <input type="text" class="form-control" id="cert-issuer-auth" value="R2v3-CERT-94812" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Environmental Impact Statement:</label>
+          <textarea class="form-control" id="cert-summary" style="min-height:90px;" required>100% electronic components diverted from landfill. Toxic lithium battery neutralized. Recovered semiconductors and high-purity metals routed to certified zero-landfill circular metallurgy.</textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" onclick="closeCertificateModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" onclick="executeIssueCertificate()" class="btn btn-success btn-sm">Mint & Cryptographically Sign Certificate</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div><strong>ReClaim</strong> • Circular Partner Management Portal</div>
+      <div>Verified R2v3 & e-Stewards Protocol</div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    async function loadPartnerRequests() {
+      try {
+        const requests = await fetchJson('/lifecycle-requests');
+        const tbody = document.getElementById('partner-requests-table');
+        tbody.innerHTML = '';
+
+        let subCount = 0, accCount = 0, procCount = 0, compCount = 0;
+
+        if (requests.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No incoming requests.</td></tr>';
+          return;
+        }
+
+        for (const req of requests) {
+          if (req.status === 'SUBMITTED') subCount++;
+          else if (req.status === 'ACCEPTED' || req.status === 'COLLECTED') accCount++;
+          else if (req.status === 'PROCESSING') procCount++;
+          else if (req.status === 'COMPLETED') compCount++;
+
+          const cert = await fetch(`/api/lifecycle-requests/${req.id}/certificate`).then(r => r.ok ? r.json() : null).catch(() => null);
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>#${req.id}</strong></td>
+            <td><strong>${req.product.productName}</strong><br><span style="font-family:monospace; font-size:0.75rem; color:var(--text-muted);">${req.product.serialNumber}</span></td>
+            <td>${req.owner ? req.owner.name : 'Customer'}</td>
+            <td><span class="badge" style="background:#e0e7ff; color:#3730a3;">${req.optionType}</span></td>
+            <td><strong style="color:var(--dark);">${req.pickupOrDropoff}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${req.pickupAddress || 'Facility Drop-off'}</span></td>
+            <td><span class="badge ${req.status === 'COMPLETED' ? 'badge-recycled' : (req.status === 'PROCESSING' ? 'badge-primary' : 'badge-warning')}">${req.status}</span></td>
+            <td>
+              ${renderPartnerActions(req, cert)}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+
+        document.getElementById('count-submitted').innerText = subCount;
+        document.getElementById('count-accepted').innerText = accCount;
+        document.getElementById('count-processing').innerText = procCount;
+        document.getElementById('count-completed').innerText = compCount;
+
+      } catch (e) {
+        showToast("Error loading partner requests: " + e.message, "danger");
+      }
+    }
+
+    function renderPartnerActions(req, cert) {
+      if (req.status === 'SUBMITTED') {
+        return `<button onclick="acceptRequest(${req.id})" class="btn btn-primary btn-sm">✓ Accept & Schedule</button>`;
+      } else if (req.status === 'ACCEPTED') {
+        return `<button onclick="openMilestoneModal(${req.id}, ${req.product.id}, 'COLLECTED')" class="btn btn-outline btn-sm">📦 Record Receipt</button>`;
+      } else if (req.status === 'COLLECTED' || req.status === 'PROCESSING') {
+        return `
+          <div style="display:flex; gap:6px;">
+            <button onclick="openMilestoneModal(${req.id}, ${req.product.id}, 'COMPONENTS_RECOVERED')" class="btn btn-outline btn-sm">🔬 Harvest Parts</button>
+            <button onclick="openCertificateModal(${req.id})" class="btn btn-success btn-sm">📜 Issue Certificate</button>
+          </div>
+        `;
+      } else if (req.status === 'COMPLETED') {
+        return cert 
+          ? `<a href="/certificate.html?number=${cert.certificateNumber}" class="btn btn-success btn-sm">View Certificate ➔</a>`
+          : `<span class="badge badge-recycled">Completed</span>`;
+      }
+      return '';
+    }
+
+    async function acceptRequest(requestId) {
+      const scheduledDate = prompt("Enter scheduled pickup date (YYYY-MM-DD):", new Date().toISOString().split('T')[0]);
+      if (!scheduledDate) return;
+
+      try {
+        await fetchJson(`/lifecycle-requests/${requestId}/accept`, {
+          method: 'PATCH',
+          body: JSON.stringify({ scheduledDate })
+        });
+        showToast("Request accepted and scheduled in ledger!", "success");
+        loadPartnerRequests();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    // Milestone Modal
+    function openMilestoneModal(requestId, productId, defaultType = 'COLLECTED') {
+      document.getElementById('modal-request-id').value = requestId;
+      document.getElementById('modal-product-id').value = productId;
+      document.getElementById('modal-event-type').value = defaultType;
+      document.getElementById('milestone-modal').classList.add('open');
+    }
+    function closeMilestoneModal() {
+      document.getElementById('milestone-modal').classList.remove('open');
+    }
+
+    function addHarvestRow() {
+      const container = document.getElementById('harvest-rows-container');
+      const row = document.createElement('div');
+      row.className = 'harvest-row';
+      row.style = 'display:grid; grid-template-columns:2fr 2fr 2fr 2fr 35px; gap:8px; margin-bottom:8px; align-items:center;';
+      row.innerHTML = `
+        <input type="text" class="form-control h-name" placeholder="Component Name" required>
+        <input type="text" class="form-control h-serial" placeholder="Part Serial">
+        <select class="form-select h-condition">
+          <option value="TESTED_WORKING">Tested Working</option>
+          <option value="SALVAGEABLE">Salvageable</option>
+          <option value="RECYCLED_MATERIAL">Recycled Material</option>
+          <option value="HAZARDOUS_NEUTRALIZED">Hazardous Neutralized</option>
+        </select>
+        <select class="form-select h-disposition">
+          <option value="INVENTORY_SPARE">Repair Spare Inventory</option>
+          <option value="RESOLD_REFURBISHED">Certified Refurbished</option>
+          <option value="DONATED">Donated to School</option>
+          <option value="RECYCLED_SMELTED">Material Smelting</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm" style="padding:6px;">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    async function executeAddMilestone() {
+      const requestId = document.getElementById('modal-request-id').value;
+      const eventType = document.getElementById('modal-event-type').value;
+      const actorName = document.getElementById('modal-actor-name').value;
+      const notes = document.getElementById('modal-event-notes').value;
+
+      const components = [];
+      document.querySelectorAll('.harvest-row').forEach(row => {
+        const name = row.querySelector('.h-name').value;
+        const serial = row.querySelector('.h-serial').value;
+        const condition = row.querySelector('.h-condition').value;
+        const disposition = row.querySelector('.h-disposition').value;
+        if (name) {
+          components.push({ componentName: name, partSerial: serial, condition, disposition });
+        }
+      });
+
+      try {
+        await fetchJson(`/lifecycle-requests/${requestId}/events`, {
+          method: 'POST',
+          body: JSON.stringify({
+            eventType,
+            actorName,
+            notes,
+            evidenceRef: "LAB-EVID-" + Date.now(),
+            recoveredComponents: components
+          })
+        });
+        closeMilestoneModal();
+        showToast("Milestone and harvested components signed to ledger!", "success");
+        loadPartnerRequests();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    // Certificate Modal
+    function openCertificateModal(requestId) {
+      document.getElementById('cert-request-id').value = requestId;
+      document.getElementById('certificate-modal').classList.add('open');
+    }
+    function closeCertificateModal() {
+      document.getElementById('certificate-modal').classList.remove('open');
+    }
+    async function executeIssueCertificate() {
+      const requestId = document.getElementById('cert-request-id').value;
+      const issuerName = document.getElementById('cert-issuer-name').value;
+      const issuerAuthRef = document.getElementById('cert-issuer-auth').value;
+      const summary = document.getElementById('cert-summary').value;
+
+      try {
+        const cert = await fetchJson(`/lifecycle-requests/${requestId}/certificate`, {
+          method: 'POST',
+          body: JSON.stringify({ issuerName, issuerAuthRef, summary })
+        });
+        closeCertificateModal();
+        showToast(`Outcome Certificate ${cert.certificateNumber} issued & hashed!`, "success");
+        loadPartnerRequests();
+        setTimeout(() => {
+          window.location.href = `/certificate.html?number=${cert.certificateNumber}`;
+        }, 1200);
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPartnerRequests);
+  </script>
+</body>
+</html>

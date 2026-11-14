@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReClaim • Customer Garage & Circular Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .persona-banner {
+      background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%);
+      color: #fff;
+      padding: 24px;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .devices-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .customer-device-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .circular-option-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .circular-option-card:hover, .circular-option-card.selected {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">R</div>
+        <span>ReClaim</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/scanner.html">🔍 QR Scanner</a></li>
+        <li><a href="/customer.html" class="active">👤 Customer Garage</a></li>
+        <li><a href="/repair-centre.html">🔧 Repair Portal</a></li>
+        <li><a href="/partner.html">♻️ Circular Hub</a></li>
+        <li><a href="/admin.html">🛡️ Auditor Admin</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <!-- Persona Banner -->
+    <div class="persona-banner">
+      <div>
+        <div style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.5px; opacity:0.9;">
+          Verified Product Owner Workspace
+        </div>
+        <h1 style="font-size:1.6rem; font-weight:800; margin:4px 0;" id="user-display-name">
+          Alex Johnson
+        </h1>
+        <div style="font-size:0.85rem; opacity:0.9;" id="user-display-email">
+          alex.j@gmail.com • Registered Consumer
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span style="font-size:0.85rem;">Switch Owner:</span>
+        <button onclick="switchUser('alex.j@gmail.com', 'Alex Johnson')" class="btn btn-sm btn-outline" style="background:#fff; color:#0284c7;">Alex (Active)</button>
+        <button onclick="switchUser('sarah.m@gmail.com', 'Sarah Miller')" class="btn btn-sm btn-outline" style="background:#fff; color:#0284c7;">Sarah (Disputed)</button>
+      </div>
+    </div>
+
+    <!-- My Registered Devices -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">💻 My Electronic Hardware Garage</h2>
+        <span class="badge badge-active" id="my-devices-count">Loading...</span>
+      </div>
+      <div class="devices-list-grid" id="my-devices-container">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <!-- Repair Review & Dispute Resolution Center -->
+    <div class="card" id="disputes">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">⚖️ Repair Confirmations & Dispute Center</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+            Section 4: Customers confirm repairs or raise disputes without overwriting or deleting historical technician logs.
+          </p>
+        </div>
+        <span class="badge badge-verified">Immutable Audit</span>
+      </div>
+
+      <div id="pending-repairs-container">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <!-- "I Don't Want To Sell This Product" - Circular Lifecycle Wizard -->
+    <div class="card" id="circular">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🔄 Circular Lifecycle Request Wizard</h2>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">
+            "I don't want to sell this product": Choose a responsible end-of-life or second-life pathway.
+          </p>
+        </div>
+        <span class="badge" style="background:#dcfce7; color:#15803d;">Zero-Landfill Protocol</span>
+      </div>
+
+      <form id="circular-request-form" onsubmit="submitCircularRequest(event)">
+        <!-- Step 1: Select Device -->
+        <div class="form-group">
+          <label class="form-label">1. Select Your Device:</label>
+          <select class="form-select" id="circular-device-select" required>
+            <!-- Injected via JS -->
+          </select>
+        </div>
+
+        <!-- Step 2: Select Pathway -->
+        <div class="form-group">
+          <label class="form-label">2. Choose Circular Pathway:</label>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;" id="pathway-options-container">
+            <!-- Injected via JS -->
+          </div>
+          <input type="hidden" id="selected-pathway" required value="EWASTE_RECYCLING">
+        </div>
+
+        <!-- Step 3: Partner & Logistics -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">3. Select Verified Partner:</label>
+            <select class="form-select" id="circular-partner-select" required>
+              <!-- Injected via JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Logistics Preference:</label>
+            <select class="form-select" id="circular-logistics" required>
+              <option value="PICKUP">Courier Safe Pickup (At your address)</option>
+              <option value="DROPOFF">Drop-off at Partner Certified Hub</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Pickup Address / Location Notes:</label>
+          <input type="text" class="form-control" id="circular-address" placeholder="e.g. 42 Palm Meadows, Whitefield, Bangalore" required value="42 Palm Meadows, Whitefield, Bangalore">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Device Condition & Special Instructions:</label>
+          <textarea class="form-control" id="circular-notes" placeholder="e.g. Motherboard GPU failure. Screen intact. Please recycle safely."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="padding:10px 24px;">
+          🚀 Submit Circular Request to Partner
+        </button>
+      </form>
+    </div>
+
+    <!-- Active Lifecycle Requests & Certificates Tracker -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📜 My Circular End-of-Life Requests & Issued Certificates</h2>
+      </div>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Device</th>
+              <th>Pathway</th>
+              <th>Partner</th>
+              <th>Status</th>
+              <th>Certificate</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="customer-requests-table">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Ownership Transfer Modal -->
+    <div class="modal-backdrop" id="transfer-modal">
+      <div class="modal-box">
+        <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:12px; color:var(--dark);">
+          🤝 Transfer Ownership to Buyer
+        </h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+          Handing over your device to a new buyer? Transfer its digital passport and remaining warranty safely.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Device:</label>
+          <input type="text" class="form-control" id="transfer-device-name" readonly>
+          <input type="hidden" id="transfer-device-id">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Buyer Email Address:</label>
+          <input type="email" class="form-control" id="transfer-buyer-email" placeholder="buyer@example.com" required>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" onclick="closeTransferModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" onclick="executeTransferRequest()" class="btn btn-primary btn-sm">Generate Transfer Code</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dispute Modal -->
+    <div class="modal-backdrop" id="dispute-modal">
+      <div class="modal-box">
+        <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:12px; color:#b91c1c;">
+          ⚠️ Raise Dispute on Service Event
+        </h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+          Disputing this repair appends a permanent dispute event to the immutable ledger. The original technician entry will NOT be erased, ensuring complete audit transparency.
+        </p>
+        <input type="hidden" id="dispute-repair-id">
+        <div class="form-group">
+          <label class="form-label">Dispute Reason:</label>
+          <select class="form-select" id="dispute-reason-select">
+            <option value="Unauthorized non-OEM third-party part used instead of genuine parts.">Unauthorized non-OEM third-party part installed</option>
+            <option value="Reported hardware malfunction was not resolved by the service.">Issue persists after repair</option>
+            <option value="Device returned with cosmetic or internal damage.">Physical damage during service</option>
+            <option value="Invoice cost exceeds pre-authorized estimate without approval.">Billed cost discrepancy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Additional Evidence / Notes:</label>
+          <textarea class="form-control" id="dispute-notes" placeholder="Describe the discrepancy in detail..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" onclick="closeDisputeModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" onclick="executeDispute()" class="btn btn-danger btn-sm">Submit Immutable Dispute</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div><strong>ReClaim</strong> • Customer Experience Hub</div>
+      <div>Zero-Landfill Circular Accountability</div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let activeUserEmail = 'alex.j@gmail.com';
+    let allProducts = [];
+    let allPartners = [];
+
+    function switchUser(email, name) {
+      activeUserEmail = email;
+      document.getElementById('user-display-name').innerText = name;
+      document.getElementById('user-display-email').innerText = email + ' • Registered Consumer';
+      loadCustomerData();
+      showToast(`Switched view to ${name}`, 'info');
+    }
+
+    async function loadCustomerData() {
+      try {
+        const state = await fetchJson('/demo/state');
+        allProducts = state.products || [];
+        
+        // Filter products owned by current user email
+        const userProducts = allProducts.filter(p => p.owner && p.owner.email === activeUserEmail);
+        document.getElementById('my-devices-count').innerText = `${userProducts.length} Registered`;
+
+        renderDevicesList(userProducts);
+        populateDeviceSelect(userProducts);
+        loadPartnersAndPathways();
+        loadRepairsAndDisputes(userProducts);
+        loadCustomerRequests();
+      } catch (e) {
+        showToast("Error loading customer data: " + e.message, "danger");
+      }
+    }
+
+    function renderDevicesList(products) {
+      const container = document.getElementById('my-devices-container');
+      container.innerHTML = '';
+
+      if (products.length === 0) {
+        container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">No devices registered for this user yet.</div>';
+        return;
+      }
+
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'customer-device-card';
+        card.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <span class="badge ${getStatusBadge(p.lifecycleStatus)}">${p.lifecycleStatus}</span>
+              <span style="font-size:0.78rem; font-family:monospace; color:var(--text-muted);">${p.qrToken}</span>
+            </div>
+            <h3 style="font-size:1.15rem; font-weight:700; color:var(--dark); margin:8px 0 4px 0;">${p.productName}</h3>
+            <div style="font-family:monospace; font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">SN: ${p.serialNumber}</div>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="/passport.html?token=${p.qrToken}" class="btn btn-outline btn-sm">🔍 Passport</a>
+            <button onclick="openTransferModal(${p.id}, '${p.productName}')" class="btn btn-outline btn-sm">🤝 Resale Transfer</button>
+            <a href="#circular" onclick="selectDeviceForCircular(${p.id})" class="btn btn-primary btn-sm">🔄 Circular EOL</a>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function populateDeviceSelect(products) {
+      const select = document.getElementById('circular-device-select');
+      select.innerHTML = '';
+      products.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.innerText = `${p.productName} (SN: ${p.serialNumber})`;
+        select.appendChild(opt);
+      });
+    }
+
+    function selectDeviceForCircular(productId) {
+      document.getElementById('circular-device-select').value = productId;
+      document.getElementById('circular').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadPartnersAndPathways() {
+      try {
+        const options = await fetchJson('/lifecycle/options');
+        const pathwaysContainer = document.getElementById('pathway-options-container');
+        pathwaysContainer.innerHTML = '';
+
+        options.forEach((opt, idx) => {
+          const div = document.createElement('div');
+          div.className = `circular-option-card ${idx === 3 ? 'selected' : ''}`;
+          div.onclick = () => selectPathway(opt.code, div);
+          div.innerHTML = `
+            <div style="font-weight:700; font-size:0.92rem; color:var(--dark);">${opt.title}</div>
+            <span class="badge" style="background:#e0f2fe; color:#0369a1; margin:4px 0;">${opt.badge}</span>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${opt.description}</p>
+          `;
+          pathwaysContainer.appendChild(div);
+        });
+
+        allPartners = await fetchJson('/lifecycle/partners');
+        const partnerSelect = document.getElementById('circular-partner-select');
+        partnerSelect.innerHTML = '';
+        allPartners.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.innerText = `${p.name} (${p.partnerType} • Auth: ${p.authorizationReference})`;
+          partnerSelect.appendChild(opt);
+        });
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    function selectPathway(code, element) {
+      document.querySelectorAll('.circular-option-card').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      document.getElementById('selected-pathway').value = code;
+    }
+
+    async function loadRepairsAndDisputes(products) {
+      const container = document.getElementById('pending-repairs-container');
+      container.innerHTML = '';
+
+      const productIds = products.map(p => p.id);
+      const allRepairs = await fetchJson('/repairs');
+      const userRepairs = allRepairs.filter(r => productIds.includes(r.product.id));
+
+      if (userRepairs.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted);">No service events logged for your devices.</div>';
+        return;
+      }
+
+      userRepairs.forEach(r => {
+        const div = document.createElement('div');
+        div.style.background = '#f8fafc';
+        div.style.border = '1px solid var(--border)';
+        div.style.borderRadius = '8px';
+        div.style.padding = '16px';
+        div.style.marginBottom = '12px';
+
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span class="badge ${r.status === 'CONFIRMED' ? 'badge-verified' : (r.status === 'DISPUTED' ? 'badge-disputed' : 'badge-warning')}">${r.status}</span>
+              <strong style="margin-left:8px; font-size:0.95rem; color:var(--dark);">${r.product.productName}</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">(${r.repairDate})</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              ${r.status === 'LOGGED' ? `
+                <button onclick="confirmRepair(${r.id})" class="btn btn-success btn-sm">✓ Confirm & Approve</button>
+                <button onclick="openDisputeModal(${r.id})" class="btn btn-danger btn-sm">⚠️ Dispute</button>
+              ` : `
+                <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">Action Recorded in Ledger</span>
+              `}
+            </div>
+          </div>
+          <div style="font-size:0.85rem; margin-top:8px;">
+            <strong>Action Taken:</strong> ${r.action} • <strong>Cost:</strong> ₹${r.cost}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function confirmRepair(repairId) {
+      try {
+        await fetchJson(`/repairs/${repairId}/confirm`, { method: 'POST' });
+        showToast("Repair approved! Event appended to cryptographic ledger.", "success");
+        loadCustomerData();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    function openDisputeModal(repairId) {
+      document.getElementById('dispute-repair-id').value = repairId;
+      document.getElementById('dispute-modal').classList.add('open');
+    }
+    function closeDisputeModal() {
+      document.getElementById('dispute-modal').classList.remove('open');
+    }
+
+    async function executeDispute() {
+      const repairId = document.getElementById('dispute-repair-id').value;
+      const reason = document.getElementById('dispute-reason-select').value;
+      const notes = document.getElementById('dispute-notes').value;
+
+      try {
+        await fetchJson(`/repairs/${repairId}/disputes`, {
+          method: 'POST',
+          body: JSON.stringify({
+            reason: reason + (notes ? " Details: " + notes : ""),
+            evidenceRef: "CUST-NOTE-" + Date.now()
+          })
+        });
+        closeDisputeModal();
+        showToast("Dispute registered on the immutable ledger!", "warning");
+        loadCustomerData();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    async function submitCircularRequest(e) {
+      e.preventDefault();
+      const productId = document.getElementById('circular-device-select').value;
+      const optionType = document.getElementById('selected-pathway').value;
+      const partnerId = document.getElementById('circular-partner-select').value;
+      const pickupOrDropoff = document.getElementById('circular-logistics').value;
+      const address = document.getElementById('circular-address').value;
+      const notes = document.getElementById('circular-notes').value;
+
+      try {
+        await fetchJson(`/products/${productId}/lifecycle-requests`, {
+          method: 'POST',
+          body: JSON.stringify({
+            optionType,
+            partnerId,
+            pickupOrDropoff,
+            pickupAddress: address,
+            notes
+          })
+        });
+        showToast("Circular Lifecycle request created and dispatched to partner!", "success");
+        loadCustomerData();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    async function loadCustomerRequests() {
+      try {
+        const requests = await fetchJson('/lifecycle-requests');
+        const tbody = document.getElementById('customer-requests-table');
+        tbody.innerHTML = '';
+
+        if (requests.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No lifecycle requests recorded.</td></tr>';
+          return;
+        }
+
+        for (const req of requests) {
+          const cert = await fetch(`/api/lifecycle-requests/${req.id}/certificate`).then(r => r.ok ? r.json() : null).catch(() => null);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>#${req.id}</td>
+            <td><strong>${req.product.productName}</strong></td>
+            <td><span class="badge" style="background:#e0e7ff; color:#3730a3;">${req.optionType}</span></td>
+            <td>${req.partner ? req.partner.name : 'EcoCycle'}</td>
+            <td><span class="badge ${req.status === 'COMPLETED' ? 'badge-recycled' : 'badge-warning'}">${req.status}</span></td>
+            <td>${cert ? `<a href="/certificate.html?number=${cert.certificateNumber}" class="badge badge-recycled">📜 ${cert.certificateNumber}</a>` : 'Processing'}</td>
+            <td><a href="/passport.html?id=${req.product.id}" class="btn btn-outline btn-sm">Passport ➔</a></td>
+          `;
+          tbody.appendChild(tr);
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    // Transfer Modal
+    function openTransferModal(productId, productName) {
+      document.getElementById('transfer-device-id').value = productId;
+      document.getElementById('transfer-device-name').value = productName;
+      document.getElementById('transfer-modal').classList.add('open');
+    }
+    function closeTransferModal() {
+      document.getElementById('transfer-modal').classList.remove('open');
+    }
+    async function executeTransferRequest() {
+      const productId = document.getElementById('transfer-device-id').value;
+      const toEmail = document.getElementById('transfer-buyer-email').value;
+      if (!toEmail) return alert('Enter buyer email');
+
+      try {
+        const res = await fetchJson('/transfers/request', {
+          method: 'POST',
+          body: JSON.stringify({ productId, toEmail })
+        });
+        closeTransferModal();
+        alert(`Transfer Code Generated: ${res.transferCode}\n\nShare this code with the buyer to accept ownership.`);
+        showToast("Transfer requested and appended to ledger!", "success");
+        loadCustomerData();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case 'ACTIVE': return 'badge-active';
+        case 'REPAIRED': return 'badge-repaired';
+        case 'DISPUTED': return 'badge-disputed';
+        case 'RECYCLED': return 'badge-recycled';
+        default: return 'badge-active';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCustomerData);
+  </script>
+</body>
+</html>

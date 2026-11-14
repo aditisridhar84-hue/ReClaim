@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReClaim • Admin & Auditor Control Room</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">R</div>
+        <span>ReClaim</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/scanner.html">🔍 QR Scanner</a></li>
+        <li><a href="/customer.html">👤 Customer Garage</a></li>
+        <li><a href="/repair-centre.html">🔧 Repair Portal</a></li>
+        <li><a href="/partner.html">♻️ Circular Hub</a></li>
+        <li><a href="/admin.html" class="active">🛡️ Auditor Admin</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <!-- Admin Header Banner -->
+    <div style="background:linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color:#fff; padding:24px; border-radius:var(--radius); margin-bottom:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge" style="background:#4f46e5; color:#fff; margin-bottom:6px;">Auditor & Registry Authority</span>
+          <h1 style="font-size:1.6rem; font-weight:800;">Elena Rostova • Chief Ledger Auditor</h1>
+          <p style="font-size:0.85rem; color:#c7d2fe;">
+            Hardware Registration Authority • Cryptographic Compliance & Dispute Mediation Desk
+          </p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button onclick="resetDemoData()" class="btn btn-warning btn-sm">↺ Pristine Demo Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Registration Wizard (Section 13: 0:00–0:40 Register Laptop) -->
+    <div class="card" id="register">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📝 Step 1 of Demo: Register Hardware & Mint QR Passport</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+            0:00–0:40 in Demo Plan: Admin registers device, serial number, purchase date, warranty and owner; system creates Product ID, QR and Genesis Hash Block.
+          </p>
+        </div>
+        <span class="badge badge-verified">Genesis Block Minting</span>
+      </div>
+
+      <form id="product-registration-form" onsubmit="handleProductRegistration(event)">
+        <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Product Name / Model Description:</label>
+            <input type="text" class="form-control" id="reg-name" placeholder="e.g. Dell Precision 7780 Mobile Workstation" required value="Dell Precision 7780 Workstation">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Brand:</label>
+            <input type="text" class="form-control" id="reg-brand" placeholder="e.g. Dell" required value="Dell">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category:</label>
+            <select class="form-select" id="reg-category">
+              <option value="Laptop" selected>Laptop</option>
+              <option value="Smartphone">Smartphone</option>
+              <option value="Tablet">Tablet</option>
+              <option value="Audio">Audio / Headphones</option>
+              <option value="Smartwatch">Smartwatch</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Hardware Serial Number (Chassis UUID):</label>
+            <input type="text" class="form-control" id="reg-serial" placeholder="e.g. DL-PREC-88912" required value="DL-PREC-88912">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Owner Email Address:</label>
+            <input type="email" class="form-control" id="reg-owner" placeholder="alex.j@gmail.com" required value="alex.j@gmail.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Purchase Date:</label>
+            <input type="date" class="form-control" id="reg-purchase-date" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 2fr; gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Warranty Duration (Months):</label>
+            <input type="number" class="form-control" id="reg-duration" value="24" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Invoice Reference:</label>
+            <input type="text" class="form-control" id="reg-invoice" value="INV-DELL-2026-881">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Device Image URL (Optional):</label>
+            <input type="url" class="form-control" id="reg-image" value="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=600&q=80">
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <div style="font-size:0.82rem; color:var(--text-muted);">
+            ⚡ Upon submission, a genesis block is appended to the SHA-256 chain and ZXing QR is minted.
+          </div>
+          <button type="submit" class="btn btn-primary" style="padding:10px 24px;">
+            🔒 Register & Mint Cryptographic Passport
+          </button>
+        </div>
+      </form>
+
+      <!-- Newly Registered Device Card Modal / Preview -->
+      <div id="new-device-preview" style="display:none; margin-top:20px; padding:18px; background:#f0fdf4; border:1px solid #86efac; border-radius:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+          <div>
+            <span class="badge badge-verified">✓ Genesis Block Minted & Chained</span>
+            <h3 style="font-size:1.15rem; font-weight:700; color:var(--dark); margin:6px 0 2px 0;" id="prev-title"></h3>
+            <div style="font-size:0.82rem; color:var(--text-muted);" id="prev-meta"></div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <a id="prev-passport-btn" href="#" class="btn btn-primary btn-sm">Explore Passport (Step 2) ➔</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global SHA-256 Ledger Audit Explorer -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🔗 Global Immutable SHA-256 Audit Ledger</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+            Auditor view of every chronological event block chained across all registered hardware.
+          </p>
+        </div>
+        <span class="badge badge-verified">Global Chain Verified</span>
+      </div>
+
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Block</th>
+              <th>Product</th>
+              <th>Event Type</th>
+              <th>Payload Hash (SHA-256)</th>
+              <th>Block Hash</th>
+              <th>Signer</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="global-ledger-table">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Verified Partner Directory -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">🏢 Accredited Partner Network & Credentials</h2>
+        <span class="badge badge-verified">R2v3 / e-Stewards Verified</span>
+      </div>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Partner Name</th>
+              <th>Partner Type</th>
+              <th>Authorization Reference</th>
+              <th>Contact</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="partners-table">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div><strong>ReClaim</strong> • Auditor & System Administration</div>
+      <div>High-Integrity Electronics Lifecycle Tracking</div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('reg-purchase-date').value = new Date().toISOString().split('T')[0];
+      loadGlobalLedger();
+      loadPartnersTable();
+    });
+
+    async function handleProductRegistration(e) {
+      e.preventDefault();
+      const payload = {
+        productName: document.getElementById('reg-name').value,
+        brand: document.getElementById('reg-brand').value,
+        category: document.getElementById('reg-category').value,
+        serialNumber: document.getElementById('reg-serial').value,
+        ownerEmail: document.getElementById('reg-owner').value,
+        purchaseDate: document.getElementById('reg-purchase-date').value,
+        durationMonths: parseInt(document.getElementById('reg-duration').value || 12),
+        invoiceRef: document.getElementById('reg-invoice').value,
+        imageUrl: document.getElementById('reg-image').value
+      };
+
+      try {
+        const product = await fetchJson('/products', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+
+        showToast(`Product ${product.productName} registered! Genesis block minted.`, "success");
+
+        document.getElementById('prev-title').innerText = product.productName;
+        document.getElementById('prev-meta').innerText = `SN: ${product.serialNumber} • Token: ${product.qrToken}`;
+        document.getElementById('prev-passport-btn').href = `/passport.html?id=${product.id}`;
+        document.getElementById('new-device-preview').style.display = 'block';
+
+        loadGlobalLedger();
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+
+    async function loadGlobalLedger() {
+      try {
+        const entries = await fetchJson('/ledger/all');
+        const tbody = document.getElementById('global-ledger-table');
+        tbody.innerHTML = '';
+
+        if (entries.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No ledger blocks yet.</td></tr>';
+          return;
+        }
+
+        // Sort descending to show latest blocks first
+        entries.sort((a,b) => b.id - a.id);
+
+        entries.forEach(e => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>#${e.blockIndex}</strong></td>
+            <td><strong>${e.product ? e.product.productName : 'Product #' + e.product.id}</strong></td>
+            <td><span class="badge badge-primary">${e.eventType}</span></td>
+            <td><code style="font-size:0.75rem;">${e.payloadHash.substring(0, 16)}...</code></td>
+            <td><code style="font-size:0.75rem; color:#0284c7;">${e.currentHash.substring(0, 16)}...</code></td>
+            <td>${e.signerId}</td>
+            <td style="font-size:0.78rem; color:var(--text-muted);">${e.createdAt ? e.createdAt.replace('T', ' ') : ''}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    async function loadPartnersTable() {
+      try {
+        const partners = await fetchJson('/lifecycle/partners');
+        const tbody = document.getElementById('partners-table');
+        tbody.innerHTML = '';
+
+        partners.forEach(p => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${p.name}</strong></td>
+            <td><span class="badge" style="background:#e0e7ff; color:#3730a3;">${p.partnerType}</span></td>
+            <td><code>${p.authorizationReference}</code></td>
+            <td>${p.contact || p.email}</td>
+            <td><span class="badge badge-active">${p.status}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+  </script>
+</body>
+</html>
