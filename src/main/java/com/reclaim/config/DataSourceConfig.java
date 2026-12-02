@@ -61,7 +61,7 @@ public class DataSourceConfig {
         }
 
         // 3. Fallback: Embedded H2 Database (persists locally in ./data/reclaim_db with MySQL compatibility)
-        String h2Url = "jdbc:h2:file:./data/reclaim_db;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDER=HIGH;DB_CLOSE_DELAY=-1";
+        String h2Url = "jdbc:h2:file:./data/reclaim_db;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1";
         return DataSourceBuilder.create()
                 .url(h2Url)
                 .username("sa")
