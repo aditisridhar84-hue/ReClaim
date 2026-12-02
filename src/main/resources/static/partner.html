@@ -394,7 +394,17 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', loadPartnerRequests);
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await requirePageRole(
+        ['LIFECYCLE_PARTNER'],
+        'Certified Recycler & NGO Staff Portal',
+        'This portal is restricted to accredited e-waste recyclers and NGO partners. Customers submit recycling requests from My Garage.',
+        'ecocycle@partner.org'
+      );
+      if (user) {
+        loadPartnerRequests();
+      }
+    });
   </script>
 </body>
 </html>

@@ -53,6 +53,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Embedded H2 Database (Zero-Config Fallback for Cloud Hosting) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- ZXing for QR Code generation -->
         <dependency>
             <groupId>com.google.zxing</groupId>

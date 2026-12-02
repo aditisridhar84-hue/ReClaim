@@ -7,6 +7,8 @@ import com.reclaim.model.LifecycleEvent;
 import com.reclaim.model.LifecyclePartner;
 import com.reclaim.model.LifecycleRequest;
 import com.reclaim.service.LifecycleService;
+import com.reclaim.service.UserService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,9 @@ public class LifecycleController {
 
     @Autowired
     private LifecycleService lifecycleService;
+
+    @Autowired
+    private UserService userService;
 
     @GetMapping("/lifecycle/partners")
     public ResponseEntity<List<LifecyclePartner>> getPartners(
@@ -81,7 +86,9 @@ public class LifecycleController {
     @PostMapping("/products/{id}/lifecycle-requests")
     public ResponseEntity<LifecycleRequest> createRequest(
             @PathVariable Long id,
-            @RequestBody LifecycleRequestCreateDto dto) {
+            @RequestBody LifecycleRequestCreateDto dto,
+            HttpSession session) {
+        AuthController.enforceRoleIfAuthenticated(session, userService, "CUSTOMER");
         dto.setProductId(id);
         LifecycleRequest req = lifecycleService.createRequest(dto);
         return new ResponseEntity<>(req, HttpStatus.CREATED);
@@ -115,7 +122,9 @@ public class LifecycleController {
     @PatchMapping("/lifecycle-requests/{id}/accept")
     public ResponseEntity<LifecycleRequest> acceptRequest(
             @PathVariable Long id,
-            @RequestBody(required = false) Map<String, String> body) {
+            @RequestBody(required = false) Map<String, String> body,
+            HttpSession session) {
+        AuthController.enforceRoleIfAuthenticated(session, userService, "LIFECYCLE_PARTNER");
         String scheduledDate = (body != null) ? body.get("scheduledDate") : null;
         LifecycleRequest updated = lifecycleService.acceptRequest(id, scheduledDate);
         return ResponseEntity.ok(updated);
@@ -124,7 +133,9 @@ public class LifecycleController {
     @PostMapping("/lifecycle-requests/{id}/events")
     public ResponseEntity<LifecycleEvent> addMilestoneEvent(
             @PathVariable Long id,
-            @RequestBody LifecycleMilestoneDto dto) {
+            @RequestBody LifecycleMilestoneDto dto,
+            HttpSession session) {
+        AuthController.enforceRoleIfAuthenticated(session, userService, "LIFECYCLE_PARTNER");
         dto.setRequestId(id);
         LifecycleEvent event = lifecycleService.addMilestone(dto);
         return new ResponseEntity<>(event, HttpStatus.CREATED);
@@ -133,7 +144,9 @@ public class LifecycleController {
     @PostMapping("/lifecycle-requests/{id}/certificate")
     public ResponseEntity<Certificate> issueCertificate(
             @PathVariable Long id,
-            @RequestBody(required = false) Map<String, String> body) {
+            @RequestBody(required = false) Map<String, String> body,
+            HttpSession session) {
+        AuthController.enforceRoleIfAuthenticated(session, userService, "LIFECYCLE_PARTNER");
         String issuerName = (body != null) ? body.get("issuerName") : null;
         String issuerAuthRef = (body != null) ? body.get("issuerAuthRef") : null;
         String summary = (body != null) ? body.get("summary") : null;

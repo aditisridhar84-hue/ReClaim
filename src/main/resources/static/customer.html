@@ -81,10 +81,10 @@
           alex.j@gmail.com • Registered Consumer
         </div>
       </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <span style="font-size:0.85rem;">Switch Owner:</span>
-        <button onclick="switchUser('alex.j@gmail.com', 'Alex Johnson')" class="btn btn-sm btn-outline" style="background:#fff; color:#0284c7;">Alex (Active)</button>
-        <button onclick="switchUser('sarah.m@gmail.com', 'Sarah Miller')" class="btn btn-sm btn-outline" style="background:#fff; color:#0284c7;">Sarah (Disputed)</button>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button onclick="openAcceptTransferModal()" class="btn btn-sm btn-outline" style="background:#fff; color:#0284c7;">
+          📥 Claim Bought Device (Transfer Code)
+        </button>
       </div>
     </div>
 
@@ -208,10 +208,10 @@
     <div class="modal-backdrop" id="transfer-modal">
       <div class="modal-box">
         <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:12px; color:var(--dark);">
-          🤝 Transfer Ownership to Buyer
+          🤝 Transfer Ownership to Second-Hand Buyer
         </h3>
         <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
-          Handing over your device to a new buyer? Transfer its digital passport and remaining warranty safely.
+          Selling your device directly to another person? Generate a transfer code to hand over its passport and remaining warranty safely. (Use Circular Lifecycle below only if recycling/donating instead of selling.)
         </p>
         <div class="form-group">
           <label class="form-label">Device:</label>
@@ -225,6 +225,26 @@
         <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
           <button type="button" onclick="closeTransferModal()" class="btn btn-outline btn-sm">Cancel</button>
           <button type="button" onclick="executeTransferRequest()" class="btn btn-primary btn-sm">Generate Transfer Code</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accept Ownership Transfer Modal -->
+    <div class="modal-backdrop" id="accept-transfer-modal">
+      <div class="modal-box">
+        <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:12px; color:var(--dark);">
+          📥 Claim Bought Second-Hand Device
+        </h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+          Bought a device from another ReClaim owner? Enter the transfer code they shared with you to move its passport into your garage.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Transfer Code:</label>
+          <input type="text" class="form-control" id="claim-transfer-code" placeholder="e.g. TRF-8A12F3" required>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" onclick="closeAcceptTransferModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" onclick="executeClaimTransfer()" class="btn btn-primary btn-sm">Claim Device Ownership</button>
         </div>
       </div>
     </div>
@@ -556,6 +576,28 @@
       }
     }
 
+    function openAcceptTransferModal() {
+      document.getElementById('accept-transfer-modal').classList.add('open');
+    }
+    function closeAcceptTransferModal() {
+      document.getElementById('accept-transfer-modal').classList.remove('open');
+    }
+    async function executeClaimTransfer() {
+      const transferCode = document.getElementById('claim-transfer-code').value.trim();
+      if (!transferCode) return alert('Enter transfer code');
+      try {
+        await fetchJson('/transfers/accept', {
+          method: 'POST',
+          body: JSON.stringify({ transferCode })
+        });
+        closeAcceptTransferModal();
+        showToast('Device ownership transferred to your account!', 'success');
+        loadCustomerData();
+      } catch (e) {
+        // Error toast already shown
+      }
+    }
+
     function getStatusBadge(status) {
       switch (status) {
         case 'ACTIVE': return 'badge-active';
@@ -566,7 +608,19 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', loadCustomerData);
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await requirePageRole(
+        ['CUSTOMER'],
+        'Customer Garage',
+        'Please sign in with a Customer account to manage your registered hardware, confirm/dispute repairs, transfer ownership, or schedule circular disposal.',
+        'alex.j@gmail.com'
+      );
+      if (!user) return;
+      activeUserEmail = user.email;
+      document.getElementById('user-display-name').innerText = user.name;
+      document.getElementById('user-display-email').innerText = `${user.email} • Verified Device Owner`;
+      loadCustomerData();
+    });
   </script>
 </body>
 </html>

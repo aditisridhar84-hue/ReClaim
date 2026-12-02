@@ -5,6 +5,7 @@ import com.reclaim.dto.ProductRegistrationDto;
 import com.reclaim.model.*;
 import com.reclaim.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,8 +41,23 @@ public class ProductService {
     @Autowired
     private CertificateRepository certificateRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Transactional
     public Product registerProduct(ProductRegistrationDto dto) {
+        if (dto.getProductName() == null || dto.getProductName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Product name is required.");
+        }
+        if (dto.getSerialNumber() == null || dto.getSerialNumber().trim().isEmpty()) {
+            throw new IllegalArgumentException("Hardware serial number is required.");
+        }
+
+        String serialNumber = dto.getSerialNumber().trim();
+        if (productRepository.existsBySerialNumber(serialNumber)) {
+            throw new IllegalArgumentException("A device with serial number '" + serialNumber + "' is already registered.");
+        }
+
         // Resolve or create owner
         User owner;
         if (dto.getOwnerEmail() != null && !dto.getOwnerEmail().trim().isEmpty()) {
@@ -50,7 +66,7 @@ public class ProductService {
                         User newUser = new User();
                         newUser.setName("Customer (" + dto.getOwnerEmail().split("@")[0] + ")");
                         newUser.setEmail(dto.getOwnerEmail().trim());
-                        newUser.setPasswordHash("$2a$10$demoHashedPasswordHere");
+                        newUser.setPasswordHash(passwordEncoder.encode("password123"));
                         newUser.setRole("CUSTOMER");
                         newUser.setStatus("ACTIVE");
                         return userRepository.save(newUser);
@@ -63,11 +79,11 @@ public class ProductService {
         String qrToken = "REC-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
         Product product = new Product();
-        product.setProductName(dto.getProductName());
-        product.setBrand(dto.getBrand() != null ? dto.getBrand() : "OEM Global");
-        product.setModel(dto.getModel() != null ? dto.getModel() : dto.getProductName());
-        product.setCategory(dto.getCategory() != null ? dto.getCategory() : "Electronics");
-        product.setSerialNumber(dto.getSerialNumber());
+        product.setProductName(dto.getProductName().trim());
+        product.setBrand(dto.getBrand() != null && !dto.getBrand().trim().isEmpty() ? dto.getBrand().trim() : "OEM Global");
+        product.setModel(dto.getModel() != null && !dto.getModel().trim().isEmpty() ? dto.getModel().trim() : dto.getProductName().trim());
+        product.setCategory(dto.getCategory() != null && !dto.getCategory().trim().isEmpty() ? dto.getCategory().trim() : "Electronics");
+        product.setSerialNumber(serialNumber);
         product.setOwner(owner);
         product.setQrToken(qrToken);
         product.setLifecycleStatus("REGISTERED");

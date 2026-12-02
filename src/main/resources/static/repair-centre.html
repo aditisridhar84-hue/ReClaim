@@ -375,7 +375,17 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', initRepairPortal);
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await requirePageRole(
+        ['REPAIR_CENTRE'],
+        'Authorized Repair Centre',
+        'Device owners cannot edit or log repair records. Please sign in as an Authorized Repair Technician.',
+        'apex@repairs.com'
+      );
+      if (user) {
+        initRepairPortal();
+      }
+    });
   </script>
 </body>
 </html>

@@ -119,34 +119,8 @@
         <span class="badge badge-verified">Instant Demo Mode</span>
       </div>
 
-      <div class="quick-qr-grid">
-        <div class="quick-qr-card" onclick="simulateScan('REC-MBP-9011')">
-          <img src="/api/products/1/qr-image?size=150" alt="QR" style="width:110px; height:110px; margin:0 auto 8px auto; display:block;">
-          <strong style="font-size:0.92rem; color:var(--dark);">MacBook Pro 16"</strong>
-          <div style="font-size:0.75rem; color:var(--text-muted);">Token: REC-MBP-9011</div>
-          <span class="badge badge-active" style="margin-top:6px;">Active Warranty</span>
-        </div>
-
-        <div class="quick-qr-card" onclick="simulateScan('REC-TP-4892')">
-          <img src="/api/products/2/qr-image?size=150" alt="QR" style="width:110px; height:110px; margin:0 auto 8px auto; display:block;">
-          <strong style="font-size:0.92rem; color:var(--dark);">ThinkPad X1 Carbon</strong>
-          <div style="font-size:0.75rem; color:var(--text-muted);">Token: REC-TP-4892</div>
-          <span class="badge badge-disputed" style="margin-top:6px;">Disputed Repair</span>
-        </div>
-
-        <div class="quick-qr-card" onclick="simulateScan('REC-DELL-9530')">
-          <img src="/api/products/3/qr-image?size=150" alt="QR" style="width:110px; height:110px; margin:0 auto 8px auto; display:block;">
-          <strong style="font-size:0.92rem; color:var(--dark);">Dell XPS 15 9530</strong>
-          <div style="font-size:0.75rem; color:var(--text-muted);">Token: REC-DELL-9530</div>
-          <span class="badge badge-recycled" style="margin-top:6px;">Recycled with Cert</span>
-        </div>
-
-        <div class="quick-qr-card" onclick="simulateScan('REC-IPH-15PRO')">
-          <img src="/api/products/4/qr-image?size=150" alt="QR" style="width:110px; height:110px; margin:0 auto 8px auto; display:block;">
-          <strong style="font-size:0.92rem; color:var(--dark);">iPhone 15 Pro Max</strong>
-          <div style="font-size:0.75rem; color:var(--text-muted);">Token: REC-IPH-15PRO</div>
-          <span class="badge badge-primary" style="margin-top:6px;">Genesis State</span>
-        </div>
+      <div class="quick-qr-grid" id="quick-qr-grid">
+        <div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--text-muted);">Loading sample device QR tags...</div>
       </div>
     </div>
 
@@ -162,11 +136,38 @@
 
   <script src="/js/app.js"></script>
   <script>
+    async function loadSampleQrGrid() {
+      const grid = document.getElementById('quick-qr-grid');
+      try {
+        const products = await fetchJson('/products');
+        const samples = products.slice(0, 4);
+        if (samples.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center;">No devices registered yet.</div>';
+          return;
+        }
+        grid.innerHTML = '';
+        samples.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'quick-qr-card';
+          card.onclick = () => simulateScan(p.qrToken);
+          card.innerHTML = `
+            <img src="/api/products/${p.id}/qr-image?size=150" alt="QR" style="width:110px; height:110px; margin:0 auto 8px auto; display:block;">
+            <strong style="font-size:0.92rem; color:var(--dark);">${p.productName}</strong>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Token: ${p.qrToken}</div>
+            <span class="badge badge-primary" style="margin-top:6px;">${p.lifecycleStatus}</span>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#b91c1c;">Failed to load QR tags.</div>';
+      }
+    }
+
     function simulateScan(token) {
-      showToast(`QR Code Scanned: ${token}! Decrypting product passport...`, 'success');
+      showToast(`QR Code Scanned: ${token}! Opening product passport...`, 'success');
       setTimeout(() => {
-        window.location.href = `/passport.html?token=${token}`;
-      }, 700);
+        window.location.href = `/passport.html?token=${token}&buyerMode=true`;
+      }, 600);
     }
 
     function handleManualSearch() {
@@ -186,11 +187,38 @@
         video.srcObject = stream;
         video.style.display = 'block';
         document.getElementById('camera-placeholder').style.display = 'none';
-        showToast("Live camera stream active! Point at any QR code.", "info");
+        showToast("Live camera active! Point at any ReClaim QR code.", "info");
+
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const scanLoop = async () => {
+            if (video.readyState >= 2) {
+              try {
+                const codes = await detector.detect(video);
+                if (codes.length > 0) {
+                  const raw = codes[0].rawValue;
+                  stream.getTracks().forEach(t => t.stop());
+                  if (raw.includes('/passport.html')) {
+                    const url = new URL(raw);
+                    window.location.href = url.pathname + url.search;
+                    return;
+                  } else {
+                    simulateScan(raw);
+                    return;
+                  }
+                }
+              } catch (_) {}
+            }
+            requestAnimationFrame(scanLoop);
+          };
+          requestAnimationFrame(scanLoop);
+        }
       } catch (err) {
         showToast("Camera access unavailable on this device. Use 1-Click Demo Scans below!", "warning");
       }
     }
+
+    document.addEventListener('DOMContentLoaded', loadSampleQrGrid);
   </script>
 </body>
 </html>

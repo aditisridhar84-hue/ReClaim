@@ -192,80 +192,112 @@
     <!-- Official QR Code & Share Widget -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📷 QR-Linked Cryptographic Identity</h2>
-        <span class="badge badge-verified">Scan-Ready ZXing Mint</span>
+        <h2 class="card-title">📷 Device QR Passport Tag</h2>
+        <span class="badge badge-verified">Phone Scan-Ready</span>
       </div>
       <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
         <div style="padding:10px; background:#fff; border:1px solid var(--border); border-radius:8px;">
           <img id="qr-image" src="" alt="Product QR Code" style="width:140px; height:140px; display:block;">
         </div>
-        <div style="flex:1;">
-          <h3 style="font-size:1rem; font-weight:700; color:var(--dark);">Physical Device Digital Twin</h3>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin:4px 0 12px 0;">
-            This tamper-resistant QR code is engraved or labeled onto the physical laptop chassis. Anyone scanning it instantly accesses this verifiable digital passport.
+        <div style="flex:1; min-width:240px;">
+          <h3 style="font-size:1rem; font-weight:700; color:var(--dark);">Scan With Phone Camera (Or Stick on Device)</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin:4px 0 8px 0;">
+            Show this QR at repair centers, or let a buyer scan it with their phone camera to verify warranty and replaced parts (your email &amp; invoice stay hidden).
           </p>
+          <div style="font-size:0.78rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin-bottom:12px; word-break:break-all;">
+            📱 <strong>QR Opens:</strong> <span id="qr-encoded-url" style="font-family:monospace; color:#0369a1;">Loading URL...</span>
+          </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <a id="qr-download-link" href="#" download="qr-passport.png" class="btn btn-outline btn-sm">💾 Download QR PNG</a>
             <button onclick="copyPassportLink()" class="btn btn-outline btn-sm">🔗 Copy Passport URL</button>
-            <a href="/customer.html" class="btn btn-primary btn-sm">Manage in Customer Garage →</a>
+            <a href="/customer.html" class="btn btn-primary btn-sm">Manage in My Garage →</a>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 5-Minute Pitch Demo: Cryptographic Tamper Simulator -->
-    <div class="tamper-control-panel" id="ledger">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
-        <div>
-          <h3>⚡ Section 13: Controlled Tamper & Integrity Verification Demo</h3>
-          <p style="font-size:0.85rem; color:#cbd5e1; max-width:700px; margin-top:4px;">
-            Demonstrate ReClaim's SHA-256 tamper-evidence to your audience: inject an unauthorized database modification into a historical repair record and observe the cryptographic chain detect and reject it in real-time!
-          </p>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button onclick="runVerification()" class="btn btn-success btn-sm">
-            🔍 Verify Chain Integrity
-          </button>
-          <button onclick="simulateTamper()" class="btn btn-danger btn-sm">
-            ⚠️ Simulate Tamper Attack
-          </button>
-          <button onclick="restoreTamper()" class="btn btn-outline btn-sm" style="background:#312e81; color:#e0e7ff; border-color:#6366f1;">
-            ↺ Restore Chain
-          </button>
-        </div>
-      </div>
-
-      <div id="integrity-alert-box" style="margin-top:16px; padding:12px 16px; border-radius:8px; display:none;">
-        <!-- Injected via JS -->
-      </div>
-    </div>
-
-    <!-- Blockchain SHA-256 Ledger Visualizer -->
-    <div class="card">
+    <!-- Plain-English Integrity & Replaced Parts Summary (Abstraction Layer) -->
+    <div class="card" id="user-integrity-summary">
       <div class="card-header">
         <div>
-          <h2 class="card-title">🔗 Tamper-Evident SHA-256 Audit Ledger</h2>
+          <h2 class="card-title">🛡️ Authenticity &amp; Replaced Parts Summary</h2>
           <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
-            Chronological cryptographic chain of all immutable lifecycle events for this device.
+            Human-readable verification summary (cryptographic checks run automatically in the background).
           </p>
         </div>
-        <span class="badge badge-verified" id="ledger-badge">✓ ALL BLOCKS LINKED</span>
+        <span class="badge badge-verified" id="simple-integrity-badge">✓ Verified History</span>
       </div>
 
-      <div class="ledger-chain" id="ledger-blocks-container">
-        <!-- Injected via JS -->
-        <div style="text-align:center; padding:30px; color:var(--text-muted);">Loading cryptographic ledger...</div>
+      <div id="simple-integrity-banner" style="padding:12px 16px; border-radius:8px; margin-bottom:14px; background:#ecfdf5; border:1px solid #86efac; color:#065f46; font-size:0.88rem;">
+        Checking record integrity...
+      </div>
+
+      <div id="parts-summary-box" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:14px;">
+        Loading repair &amp; parts summary...
       </div>
     </div>
 
     <!-- Complete Lifecycle Audit Timeline -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">📜 Chronological Lifecycle Timeline</h2>
-        <span class="badge" style="background:#f1f5f9; color:var(--text);">Immutable History</span>
+        <h2 class="card-title">📜 Device History Timeline</h2>
+        <span class="badge" style="background:#f1f5f9; color:var(--text);">Verified Events</span>
       </div>
       <div class="timeline" id="passport-timeline">
         <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <!-- Collapsible Backend Technical Audit Proof (Hidden by default for clean user UX) -->
+    <div style="margin-bottom:16px; text-align:center;">
+      <button id="toggle-audit-btn" onclick="toggleTechnicalAudit()" class="btn btn-outline btn-sm" style="background:#fff;">
+        🔐 Show Backend Cryptographic Audit Proof (SHA-256 &amp; Tamper Demo)
+      </button>
+    </div>
+
+    <div id="technical-audit-drawer" style="display:none;">
+      <!-- 5-Minute Pitch Demo: Cryptographic Tamper Simulator -->
+      <div class="tamper-control-panel" id="ledger">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3>⚡ Auditor / Demo Tool: Controlled Tamper &amp; Integrity Verification</h3>
+            <p style="font-size:0.85rem; color:#cbd5e1; max-width:700px; margin-top:4px;">
+              For auditors &amp; evaluators: simulate an unauthorized database edit to a past repair record and watch the backend SHA-256 chain detect it immediately.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button onclick="runVerification()" class="btn btn-success btn-sm">
+              🔍 Verify Chain Integrity
+            </button>
+            <button onclick="simulateTamper()" class="btn btn-danger btn-sm">
+              ⚠️ Simulate Tamper Attack
+            </button>
+            <button onclick="restoreTamper()" class="btn btn-outline btn-sm" style="background:#312e81; color:#e0e7ff; border-color:#6366f1;">
+              ↺ Restore Chain
+            </button>
+          </div>
+        </div>
+
+        <div id="integrity-alert-box" style="margin-top:16px; padding:12px 16px; border-radius:8px; display:none;">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <!-- Blockchain SHA-256 Ledger Visualizer -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🔗 Backend SHA-256 Audit Ledger (Technical View)</h2>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+              Raw cryptographic blocks stored on the server to enforce tamper-evidence.
+            </p>
+          </div>
+          <span class="badge badge-verified" id="ledger-badge">✓ ALL BLOCKS LINKED</span>
+        </div>
+
+        <div class="ledger-chain" id="ledger-blocks-container">
+          <div style="text-align:center; padding:30px; color:var(--text-muted);">Loading cryptographic ledger...</div>
+        </div>
       </div>
     </div>
 
@@ -363,16 +395,91 @@
         }
       }
 
-      // QR Code
+      // QR Code & Scannable Phone URL
       const qrImg = document.getElementById('qr-image');
       qrImg.src = `/api/products/${p.id}/qr-image?size=300`;
       document.getElementById('qr-download-link').href = `/api/products/${p.id}/qr-image?size=600`;
+      fetch(`/api/products/${p.id}/qr-url`)
+        .then(r => r.ok ? r.json() : null)
+        .then(info => {
+          if (info && info.qrUrl) {
+            document.getElementById('qr-encoded-url').innerText = info.qrUrl;
+          }
+        })
+        .catch(() => {});
 
-      // Render Ledger Blocks
+      // Render Simple Abstracted Summary for Owner & Buyer
+      renderSimpleSummary(data);
+
+      // Render Ledger Blocks (inside Technical Audit drawer)
       renderLedger(data.ledgerEntries, data.verification);
 
       // Render Timeline
       renderTimeline(data);
+    }
+
+    function renderSimpleSummary(data) {
+      const simpleBadge = document.getElementById('simple-integrity-badge');
+      const simpleBanner = document.getElementById('simple-integrity-banner');
+      const partsBox = document.getElementById('parts-summary-box');
+
+      const valid = !data.verification || data.verification.valid;
+      if (valid) {
+        simpleBadge.innerText = '✓ Verified & Tamper-Free';
+        simpleBadge.className = 'badge badge-verified';
+        simpleBanner.style.background = '#ecfdf5';
+        simpleBanner.style.borderColor = '#86efac';
+        simpleBanner.style.color = '#065f46';
+        simpleBanner.innerHTML = '<strong>✅ Record Integrity Verified:</strong> This device’s warranty and service history match official records with zero unauthorized alterations.';
+      } else {
+        simpleBadge.innerText = '🚨 Tampering Detected';
+        simpleBadge.className = 'badge badge-tampered';
+        simpleBanner.style.background = '#fef2f2';
+        simpleBanner.style.borderColor = '#fca5a5';
+        simpleBanner.style.color = '#991b1b';
+        simpleBanner.innerHTML = '<strong>🚨 Warning — History Altered:</strong> Our background verification detected an unauthorized change in this device’s repair history. Inspect details in Technical Audit Proof.';
+      }
+
+      const repairs = data.repairs || [];
+      const disputes = data.disputes || [];
+      const openDisputes = disputes.filter(d => d.status !== 'RESOLVED').length;
+
+      const allParts = [];
+      repairs.forEach(r => {
+        if (r.parts && r.parts.length > 0) {
+          r.parts.forEach(pt => allParts.push({ ...pt, repairDate: r.repairDate, repairStatus: r.status }));
+        }
+      });
+
+      if (repairs.length === 0) {
+        partsBox.innerHTML = `
+          <div style="font-weight:700; color:var(--dark); margin-bottom:4px;">🔧 0 Repairs • 0 Parts Replaced</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">This device is in original factory condition with no logged repairs or part replacements.</div>
+        `;
+      } else {
+        const partsListHtml = allParts.length === 0
+          ? '<div style="font-size:0.84rem; color:var(--text-muted); margin-top:6px;">No hardware components were replaced (software/inspection service only).</div>'
+          : `<ul style="margin:8px 0 0 18px; font-size:0.85rem; color:var(--text);">
+              ${allParts.map(pt => `
+                <li style="margin-bottom:4px;">
+                  <strong>${pt.partName}</strong> (Part SN: <code>${pt.partSerial || 'N/A'}</code>) —
+                  <span class="badge ${pt.condition === 'NEW_OEM' ? 'badge-verified' : 'badge-warning'}">${pt.condition}</span>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">(${pt.repairDate} • Owner status: ${pt.repairStatus})</span>
+                </li>`).join('')}
+            </ul>`;
+
+        partsBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+            <strong style="font-size:0.95rem; color:var(--dark);">
+              🔧 ${repairs.length} Authorized Repair(s) • ${allParts.length} Part(s) Replaced
+            </strong>
+            <span class="badge ${openDisputes > 0 ? 'badge-disputed' : 'badge-verified'}">
+              ${openDisputes > 0 ? `${openDisputes} Active Dispute(s)` : '0 Unresolved Disputes'}
+            </span>
+          </div>
+          ${partsListHtml}
+        `;
+      }
     }
 
     function renderLedger(entries, verification) {
@@ -468,8 +575,8 @@
       addTimelineItem(timeline, {
         date: p.createdAt ? p.createdAt.split('T')[0] : '2026-07-12',
         title: '🌱 Product Registered & QR Minted',
-        desc: `Product ${p.productName} (SN: ${p.serialNumber}) registered by official registrar. Genesis block signed with SHA-256.`,
-        badge: 'Genesis Block',
+        desc: `Product ${p.productName} (SN: ${p.serialNumber}) registered by official registrar. Digital passport and warranty activated.`,
+        badge: 'Registered',
         badgeClass: 'badge-primary'
       });
 
@@ -525,7 +632,7 @@
           addTimelineItem(timeline, {
             date: c.issuedAt ? c.issuedAt.split('T')[0] : '2026-10-18',
             title: `📜 Official Outcome Certificate Issued: ${c.certificateNumber}`,
-            desc: `Type: ${c.certificateType}<br>Issuer: ${c.issuerName} (${c.issuerAuthRef})<br>Evidence Hash: <code style="font-size:0.75rem;">${c.evidenceHash}</code><br><a href="/certificate.html?number=${c.certificateNumber}" class="btn btn-success btn-sm" style="margin-top:6px;">View & Print Certificate ➔</a>`,
+            desc: `Type: ${c.certificateType}<br>Issuer: ${c.issuerName} (${c.issuerAuthRef})<br><a href="/certificate.html?number=${c.certificateNumber}" class="btn btn-success btn-sm" style="margin-top:6px;">View &amp; Print Certificate ➔</a>`,
             badge: 'Certified EOL',
             badgeClass: 'badge-recycled'
           });
@@ -617,7 +724,27 @@
       showToast("Passport URL copied to clipboard!", "success");
     }
 
-    document.addEventListener('DOMContentLoaded', loadPassport);
+    function toggleTechnicalAudit() {
+      const drawer = document.getElementById('technical-audit-drawer');
+      const btn = document.getElementById('toggle-audit-btn');
+      const isHidden = drawer.style.display === 'none';
+      drawer.style.display = isHidden ? 'block' : 'none';
+      btn.innerText = isHidden
+        ? '🔓 Hide Backend Cryptographic Audit Proof'
+        : '🔐 Show Backend Cryptographic Audit Proof (SHA-256 & Tamper Demo)';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash === '#ledger' || urlParams.get('audit') === 'true') {
+        const drawer = document.getElementById('technical-audit-drawer');
+        const btn = document.getElementById('toggle-audit-btn');
+        if (drawer && btn) {
+          drawer.style.display = 'block';
+          btn.innerText = '🔓 Hide Backend Cryptographic Audit Proof';
+        }
+      }
+      loadPassport();
+    });
   </script>
 </body>
 </html>
